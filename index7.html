@@ -1,0 +1,1337 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון סוחר העל PRO v3</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f0f4f8;--bg2:#ffffff;--bg3:#e8edf3;--border:#d0d8e4;--text:#1a2332;--muted:#7a8898;--accent:#1d6fa5;--green:#0a7a45;--green-bg:#e4f5ed;--red:#c0392b;--red-bg:#fdecea;--blue:#1d6fa5;--blue-bg:#e8f2fb;--amber:#c47a0a;--amber-bg:#fef6e4;--teal:#0d7d7d;--teal-bg:#e4f5f5;--purple:#6b2fa0;--purple-bg:#f0e8f8;--radius:10px;--radius-sm:6px;--mono:'IBM Plex Mono',monospace;--sans:'Heebo',sans-serif;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh;direction:rtl}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+.header{background:linear-gradient(135deg,#0f1e33 0%,#1a4a7a 100%);padding:18px 28px 0;box-shadow:0 2px 16px #0004}
+.header-top{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.header-top h1{font-size:20px;font-weight:800;color:#fff}
+.header-top span{font-size:10px;color:#6a9ac8;letter-spacing:.5px}
+.v2-badge{background:#c47a0a;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;margin-right:6px;letter-spacing:.5px}
+.tabs{display:flex;gap:3px}
+.tab{padding:8px 20px;border-radius:7px 7px 0 0;cursor:pointer;font-size:13px;color:#7a9abf;border:1px solid transparent;border-bottom:none;transition:all .15s;background:transparent;user-select:none;font-weight:500}
+.tab:hover{color:#fff}
+.tab.active{background:var(--bg);color:var(--accent);border-color:#b0c8e0;font-weight:700}
+.content{padding:24px 28px;max-width:1100px}
+.pane{display:none}.pane.active{display:block}
+.input-row{display:grid;gap:16px;margin-bottom:6px}
+.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.field input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:9px 12px;font-size:14px;direction:ltr;text-align:left;outline:none;transition:border-color .15s;font-family:var(--mono)}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #1d6fa518}
+.ticker-wrap{position:relative}.ticker-wrap input{padding-left:34px;font-size:15px;font-weight:700}
+.spinner{width:14px;height:14px;border:2px solid #c0d0e0;border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%)}
+.spinner.on{display:block}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+#price-status{font-size:12px;color:var(--muted);margin-top:4px;min-height:16px;direction:ltr;text-align:left;font-family:var(--mono)}
+.risk-btns{display:flex;gap:5px}
+.risk-btn{flex:1;padding:9px 4px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--muted);font-size:13px;cursor:pointer;transition:all .15s;text-align:center;user-select:none;font-weight:600}
+.risk-btn:hover{border-color:var(--accent);color:var(--accent)}
+.risk-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 15px;border-top:3px solid var(--border)}
+.card.c-blue{border-top-color:var(--blue)}.card.c-teal{border-top-color:var(--teal)}.card.c-green{border-top-color:var(--green)}.card.c-purple{border-top-color:var(--purple)}
+.card-label{font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.card-val{font-size:20px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.card-sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.card-ils{font-size:12px;font-weight:700;font-family:var(--mono);margin-top:3px;display:none}
+.card.warn{border-top-color:var(--red);background:var(--red-bg)}.card.warn .card-val{color:var(--red)}
+.card.capped{border-top-color:var(--amber);background:var(--amber-bg)}.card.capped .card-val{color:var(--amber)}
+.warning-box{background:var(--red-bg);border:1.5px solid #e8a09a;border-radius:var(--radius-sm);padding:11px 15px;margin-bottom:18px;font-size:13px;color:#922b21;line-height:1.6;display:none}
+.warning-box.on{display:block}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px;margin-top:22px;display:flex;align-items:center;gap:8px;color:var(--blue)}
+.section-title::after{content:'';flex:1;height:1.5px;background:#c0d8f0}
+.section-title.s-green{color:var(--green)}.section-title.s-green::after{background:#a0d8b8}
+.section-title.s-purple{color:var(--purple)}.section-title.s-purple::after{background:#c8b0e8}
+.section-title.s-amber{color:var(--amber)}.section-title.s-amber::after{background:#e8c870}
+.data-table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border)}
+.data-table th{text-align:right;font-size:10px;color:var(--muted);font-weight:700;padding:8px 12px;background:var(--bg3);border-bottom:1.5px solid var(--border);text-transform:uppercase;letter-spacing:.4px}
+.data-table td{padding:9px 12px;border-bottom:1px solid #eaeef4;font-size:13px;color:var(--text);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}.data-table tr:hover td{background:#f5f8fc}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700}
+.tag-blue{background:var(--blue-bg);color:var(--blue)}.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-amber{background:var(--amber-bg);color:var(--amber)}.tag-teal{background:var(--teal-bg);color:var(--teal)}
+.num{direction:ltr;display:inline-block;font-family:var(--mono)}
+.rr-val{color:var(--green);font-weight:700;font-family:var(--mono)}
+.profit-pos{color:var(--green);font-weight:700;font-family:var(--mono)}
+.profit-neg{color:var(--red);font-weight:700;font-family:var(--mono)}
+.entry-price-input{width:80px;background:var(--bg);border:1.5px solid var(--border);border-radius:4px;color:var(--text);padding:4px 6px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono)}
+.entry-price-input:focus{border-color:var(--accent)}
+.profit-box{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:10px}
+.profit-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.profit-row label{font-size:13px;color:var(--text);white-space:nowrap}
+.profit-row input{width:140px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:7px 10px;font-size:14px;direction:ltr;outline:none;font-family:var(--mono)}
+.profit-summary{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.profit-stat{background:var(--bg3);border-radius:var(--radius-sm);padding:7px 12px;font-size:11px}
+.profit-stat-label{color:var(--muted);margin-bottom:2px;font-size:10px;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.profit-stat-val{font-size:15px;font-weight:700;font-family:var(--mono)}
+.save-bar{background:linear-gradient(135deg,#e4f5ed,#d0eedd);border:1.5px solid #8ed0aa;border-radius:var(--radius);padding:13px 18px;margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.save-bar label{font-size:10px;color:#2a6040;display:block;margin-bottom:3px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.save-bar select,.save-bar input[type=text]{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:7px 11px;font-size:13px;outline:none}
+.save-bar input[type=text]{flex:1;min-width:160px;direction:rtl}
+.save-bar select{direction:rtl}
+.btn-save{background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 20px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-save:hover{background:#086035}
+.comm-row{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid var(--border)}
+.comm-row label{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+.comm-row input{width:85px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:5px 8px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono)}
+.ils-bar{background:linear-gradient(135deg,#f0f8ff,#e0f0fa);border:1.5px solid #90c0e0;border-radius:var(--radius);padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ils-bar-label{font-size:12px;font-weight:700;color:var(--blue);white-space:nowrap}
+.ils-input{width:86px;background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:6px 10px;font-size:15px;direction:ltr;outline:none;font-family:var(--mono);font-weight:700}
+.ils-input:focus{border-color:var(--accent)}
+.ils-fetch-btn{background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);padding:6px 13px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ils-fetch-btn:hover{background:#155a8a}
+.ils-chip{background:#fff;border:1px solid #b0d0f0;border-radius:20px;padding:4px 12px;font-size:11px;display:none;gap:6px;align-items:center}
+.ils-chip-label{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.ils-chip-val{font-size:13px;font-weight:700;font-family:var(--mono)}
+.btn-new-trade{background:linear-gradient(135deg,#c47a0a,#e09020);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px #c47a0a40;margin-right:auto}
+.btn-new-trade:hover{background:linear-gradient(135deg,#a06008,#c47a0a)}
+.atr-lock-badge{display:inline-flex;align-items:center;gap:5px;background:#e8f2fb;border:1px solid #90c0e0;border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;color:#1d6fa5;margin-top:6px}
+.live-price-panel{background:linear-gradient(135deg,#0f2a4a,#1a4a7a);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.live-price-ticker{font-size:18px;font-weight:800;color:#fff;font-family:var(--mono)}
+.live-price-val{font-size:24px;font-weight:700;color:#7ec8f0;font-family:var(--mono)}
+.live-price-chg{font-size:13px;font-weight:700;font-family:var(--mono);padding:3px 10px;border-radius:20px}
+.live-price-chg.pos{background:#1a5c2a;color:#7ed99a}
+.live-price-chg.neg{background:#6e1f1f;color:#e89090}
+.live-refresh-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#a8c8e8;font-size:11px;padding:5px 12px;cursor:pointer;font-weight:700}
+.live-refresh-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+.live-auto-badge{background:#0a5c2a;border:1px solid #1a9a50;border-radius:20px;color:#7ed99a;font-size:10px;font-weight:700;padding:2px 8px}
+.loaded-banner{background:linear-gradient(135deg,#1a3a5c,#1d6fa5);border-radius:var(--radius);padding:11px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.loaded-banner-text{color:#a8d0f0;font-size:12px;flex:1}
+.loaded-banner-ticker{color:#fff;font-weight:800;font-size:15px;font-family:var(--mono)}
+.loaded-banner-atr{color:#7ec8f0;font-size:11px;font-family:var(--mono)}
+#sync-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:8px;border:1.5px solid #c47a0a;background:#fff8e4;margin-bottom:14px;flex-wrap:wrap}
+.j-header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.j-filters{display:flex;gap:5px;align-items:center}
+.j-filter-label{font-size:11px;color:var(--muted);font-weight:700;margin-left:4px}
+.jfbtn{padding:4px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg2);font-size:11px;color:var(--muted);cursor:pointer;font-weight:600;transition:all .15s;user-select:none}
+.jfbtn:hover{border-color:var(--accent);color:var(--accent)}
+.jfbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.j-tools{display:flex;gap:6px;flex-wrap:wrap}
+.jtool{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:5px 12px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600;transition:all .15s}
+.jtool:hover{border-color:var(--accent);color:var(--accent)}
+.jtool.add{background:var(--accent);border-color:var(--accent);color:#fff}
+.j-summary{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+.jsm{background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;border-top:3px solid var(--border)}
+.jsm.c1{border-top-color:#1d6fa5}.jsm.c2{border-top-color:#0a7a45}.jsm.c3{border-top-color:#c0392b}
+.jsm.c4{border-top-color:#0d7d7d}.jsm.c5{border-top-color:#c47a0a}.jsm.c6{border-top-color:#6b2fa0}
+.jsm-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:4px}
+.jsm-val{font-size:16px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.j-wrap{overflow-x:auto;border:1.5px solid var(--border);border-radius:var(--radius)}
+.j-table{width:100%;border-collapse:collapse;background:#fff;font-size:11px;min-width:2200px}
+.j-table thead tr.hdr1 th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:6px;text-align:center;border-left:1px solid #2a4060;color:#fff}
+.j-table thead tr.hdr2 th{background:#e8edf3;color:var(--muted);font-size:9px;font-weight:700;padding:5px 6px;text-align:center;border-bottom:2px solid var(--border);border-left:1px solid var(--border);white-space:nowrap}
+.gh-base{background:#243550!important;color:#c8dff5!important}.gh-e1{background:#1a3a20!important;color:#90d4a0!important}
+.gh-exit{background:#2a1a08!important;color:#d8c880!important}.gh-calc{background:#2a1a2a!important;color:#c8a0d8!important}
+.gh-pnl{background:#3a1a1a!important;color:#e8a090!important}.gh-actions{background:#1a1a2a!important;color:#a0a0d0!important}
+.j-table tbody tr{transition:background .1s}
+.j-table tbody tr:nth-child(even){background:#f7fafc}
+.j-table tbody tr:hover{background:#eef4fa}
+.j-table tbody tr.row-closed{background:#f0f8f4}
+.j-table tbody tr.row-loss{background:#fff8f8}
+.j-table tbody tr.row-selected{outline:2px solid var(--accent)!important;background:#e8f2fb!important}
+.j-table td{padding:4px;border-bottom:1px solid #e8ecf2;border-left:1px solid #e8ecf2;vertical-align:middle}
+.j-table td:last-child{border-left:none}
+.jc{width:100%;border:none;background:transparent;color:var(--text);font-size:12px;padding:3px 5px;outline:none;font-family:var(--mono);text-align:center;direction:ltr}
+.jc:focus{background:#fff8e6;box-shadow:inset 0 0 0 2px var(--accent);border-radius:2px}
+.jc-text{font-family:var(--sans);text-align:right;direction:rtl}
+.jc-sel{width:100%;border:none;background:transparent;color:var(--text);font-size:11px;padding:2px 3px;outline:none;cursor:pointer;font-family:var(--sans)}
+.jc-ro{display:block;font-family:var(--mono);font-size:12px;padding:3px 5px;text-align:center;font-weight:600}
+.jc-ro.pos{color:var(--green)}.jc-ro.neg{color:var(--red)}.jc-ro.muted{color:var(--muted)}
+.jlive{background:none;border:1px solid #c0d8f0;border-radius:4px;color:var(--blue);font-size:10px;padding:2px 6px;cursor:pointer;font-weight:700}
+.jlive:hover{background:var(--blue-bg)}
+.jdel{background:none;border:1px solid #e0e0e0;border-radius:4px;color:var(--muted);font-size:11px;padding:2px 7px;cursor:pointer;transition:all .15s}
+.jdel:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.j-empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px;line-height:2}
+.principles{max-width:640px}
+.p-section{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.p-head{padding:9px 15px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;border-bottom:1.5px solid var(--border)}
+.p-head.h-blue{background:var(--blue-bg);color:var(--blue)}.p-head.h-green{background:var(--green-bg);color:var(--green)}
+.p-head.h-red{background:var(--red-bg);color:var(--red)}.p-head.h-purple{background:var(--purple-bg);color:var(--purple)}
+.p-body{padding:11px 15px}
+.p-rule{display:flex;gap:9px;padding:4px 0;border-bottom:1px solid #eaeef4;font-size:13px;line-height:1.6}
+.p-rule:last-child{border-bottom:none}
+.p-num{color:var(--muted);min-width:18px;font-size:11px;padding-top:1px;font-weight:700}
+.p-table{width:100%;border-collapse:collapse;font-size:13px}
+.p-table th{text-align:right;color:var(--muted);font-weight:700;padding:4px 8px;font-size:10px;border-bottom:1.5px solid var(--border);text-transform:uppercase}
+.p-table td{padding:6px 8px;border-bottom:1px solid #eaeef4}.p-table tr:last-child td{border-bottom:none}
+.const-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eaeef4;font-size:13px}
+.const-row:last-child{border-bottom:none}.const-key{color:var(--muted)}.const-val{color:var(--accent);font-weight:700;font-family:var(--mono)}
+
+@media (max-width: 768px) {
+  .header{padding:12px 14px 0}
+  .header-top{flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .header-top h1{font-size:17px}
+  .tabs{gap:2px;flex-wrap:wrap}
+  .tab{padding:7px 12px;font-size:12px}
+  .content{padding:14px 12px;max-width:100%}
+  .input-row{grid-template-columns:1fr!important}
+  .result-grid{grid-template-columns:1fr 1fr!important}
+  .j-summary{grid-template-columns:repeat(3,1fr)!important}
+  .j-header-bar{flex-direction:column;align-items:stretch}
+  .j-filters{flex-wrap:wrap}
+  .j-tools{flex-wrap:wrap}
+  .risk-btns{flex-wrap:wrap}
+  .risk-btn{flex:0 0 calc(50% - 3px);padding:8px 4px}
+  .save-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .save-bar input[type=text]{min-width:unset}
+  .ils-bar{flex-direction:column;gap:8px}
+  .live-price-panel{flex-direction:column;gap:10px}
+  .loaded-banner{flex-direction:column;gap:8px}
+  table{font-size:12px}
+  table th,table td{padding:6px 6px!important}
+  .card{padding:10px 12px}
+  .card-val{font-size:16px}
+  .profit-summary{gap:6px}
+  .profit-stat{min-width:calc(50% - 6px)}
+  #sync-bar{flex-direction:column;align-items:stretch}
+  #gs-url-input{min-width:unset!important;width:100%!important}
+  .total-profit-inner>div{grid-template-columns:repeat(2,1fr)!important}
+  .atr-lock-badge{font-size:9px}
+  .section-title{font-size:10px}
+  .entry-price-input{width:72px!important}
+}
+@media (max-width: 480px) {
+  .result-grid{grid-template-columns:1fr!important}
+  .j-summary{grid-template-columns:repeat(2,1fr)!important}
+  .header-top h1{font-size:15px}
+  .risk-btn{flex:0 0 100%}
+  .card-val{font-size:15px}
+  .tabs{gap:1px}
+  .tab{padding:6px 10px;font-size:11px}
+}
+/* ── גריד יציאות ידניות ── */
+.exit-grid{display:grid;grid-template-columns:90px 1fr 100px 90px 110px 1fr;gap:8px;align-items:center;background:var(--bg3);border-radius:6px;padding:8px 12px;border:1px solid var(--border);margin-bottom:6px}
+/* ── גריד רווח פוטנציאלי ── */
+.tp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+/* ── גריד טריילינג סטופ ── */
+.ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:768px){
+  .exit-grid{grid-template-columns:1fr 1fr}
+  .tp-grid{grid-template-columns:repeat(2,1fr)}
+  .ts-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .exit-grid{grid-template-columns:1fr}
+  .tp-grid{grid-template-columns:1fr 1fr}
+}
+/* ── כרטיסיות יומן למובייל ── */
+.j-cards{padding:4px 0}
+@media(max-width:768px){
+  .j-wrap .j-table{display:none!important}
+  .j-wrap .j-empty{display:none!important}
+}
+@media(min-width:769px){.j-cards{display:none}}
+.j-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:9px;box-shadow:0 1px 5px rgba(0,0,0,.07)}
+.j-card.row-selected{outline:2px solid var(--accent);background:#e8f2fb!important}
+.j-card-top{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.j-card-ticker{font-size:20px;font-weight:800;color:var(--text);font-family:var(--mono)}
+.j-card-days{font-size:11px;color:var(--muted);margin-right:auto}
+.j-card-body{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.j-card-item{background:var(--bg3);border-radius:6px;padding:6px 10px}
+.j-card-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-bottom:2px}
+.j-card-val{font-size:13px;font-weight:700;font-family:var(--mono)}
+.j-card-pos{color:var(--green)}.j-card-neg{color:var(--red)}.j-card-mut{color:var(--muted)}
+.j-card-notes{font-size:11px;color:var(--muted);padding:5px 0;border-top:1px solid var(--border);margin-bottom:5px;font-style:italic}
+.j-card-actions{display:flex;gap:6px;justify-content:flex-end;padding-top:6px;border-top:1px solid var(--border)}
+/* ═══════ v3 — מעטפת בסגנון Momentum Screener: כהה, ברורה וקריאה ═══════ */
+:root{--bg:#0f0f17;--bg2:#181826;--bg3:#1f1f30;--bg4:#2a2a40;--border:#2e2e45;--text:#f5f5f7;--muted:#b4b4c8;--accent:#ffb020;
+--green:#4ade80;--green-bg:#13281c;--red:#ff7b7b;--red-bg:#2c1518;--blue:#8cc8ff;--blue-bg:#17253a;--amber:#ffb020;--amber-bg:#2a1f10;
+--teal:#67e8d6;--teal-bg:#112a2a;--purple:#c9adff;--purple-bg:#231b38;--radius:14px;--radius-sm:9px;
+--sans:'Heebo',Arial,Helvetica,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+.header{background:linear-gradient(135deg,#181826 0%,#241a0c 100%);box-shadow:0 2px 18px #0008;border-bottom:1px solid #3a2a10}
+.header-top h1{font-size:22px;color:#fff}.header-top h1 span{color:var(--accent)!important}
+.v2-badge{background:var(--accent);color:#1a1200}
+.tab{color:#c9c9e0;font-size:15px;padding:10px 20px;font-weight:600}
+.tab:hover{color:#fff}
+.tab.active{background:var(--bg);color:var(--accent);border-color:#3a2a10;font-weight:800}
+.content{max-width:1100px;margin:0 auto}
+/* תוויות גדולות וברורות במקום אותיות זעירות */
+.field label,.card-label,.profit-stat-label,.jsm-label,.j-card-lbl,.p-head,.data-table th,.ils-chip-label,.save-bar label{font-size:12.5px!important;text-transform:none!important;letter-spacing:0!important;color:var(--muted)}
+.field input,.field select{background:var(--bg3)!important;border:1.5px solid var(--border)!important;color:var(--text)!important;font-size:16px!important}
+.field input:focus,.entry-price-input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #ffb02026!important}
+input,select,textarea{color-scheme:dark}
+.risk-btn{background:var(--bg3);border-color:var(--border);color:#c9c9e0;font-size:15px;padding:11px 4px}
+.risk-btn.active{background:var(--accent);border-color:var(--accent);color:#1a1200;font-weight:800}
+.cfg-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cfg-row label{display:flex;flex-direction:column;gap:3px;font-size:12px!important;color:var(--muted);flex:1;min-width:120px}
+.cfg-row input{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:7px 10px;font-size:15px;direction:ltr;font-family:var(--mono);outline:none}
+.risk-note{margin-top:8px;background:var(--amber-bg);border:1px solid #4a3010;color:#ffd699;border-radius:var(--radius-sm);padding:8px 11px;font-size:13px;line-height:1.5}
+.card{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--border);border-radius:var(--radius)}
+.card-val{font-size:24px;color:#fff}
+.card-sub{font-size:12.5px;color:var(--muted);line-height:1.45}
+.card.warn{background:var(--red-bg)}.card.capped{background:var(--amber-bg)}
+.warning-box{background:var(--red-bg);border-color:#5a2a2a;color:#ffb4b4;font-size:14px}
+.section-title{font-size:15px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:26px}
+.section-title::after{background:#3a2a10!important}
+.section-title.s-green{color:var(--green)}.section-title.s-purple{color:var(--purple)}.section-title.s-amber{color:var(--accent)}
+.data-table{background:var(--bg3);border:1px solid var(--border);border-radius:12px}
+.data-table th{background:var(--bg4);color:#c9c9e0;border-bottom:1px solid var(--border);padding:10px 12px}
+.data-table td{color:var(--text);border-bottom:1px solid var(--border);font-size:14.5px;padding:10px 12px}
+.data-table tr:hover td{background:#25253a}
+.data-table tbody tr[style*="background"] td{color:var(--text)}
+#stop-mgmt-body tr{background:var(--bg3)!important}
+.tag{font-size:12px;padding:3px 9px}
+.entry-price-input,.profit-row input,.comm-row input,.ils-input{background:var(--bg)!important;border:1.5px solid var(--border)!important;color:var(--text)!important;font-size:15px!important}
+.profit-box,.save-bar,#stop-override-row>div{background:var(--bg2)!important;border:1px solid var(--border)!important}
+.profit-row label,.comm-row label{color:var(--text);font-size:14px}
+.profit-stat{background:var(--bg3);padding:9px 13px}
+.profit-stat-val{font-size:17px}
+.save-bar select,.save-bar input[type=text]{background:var(--bg3)!important;color:var(--text)!important;border-color:var(--border)!important;font-size:15px}
+.btn-save{background:var(--accent);color:#1a1200;font-size:15px;padding:11px 22px}
+.btn-save:hover{background:#ffc14d}
+.ils-bar{background:var(--bg2);border:1px solid var(--border)}
+.ils-bar-label{color:var(--accent);font-size:14px}
+.ils-fetch-btn{background:var(--bg4);color:#fff;border:1px solid var(--border);font-size:13px}
+.ils-chip{background:var(--bg3);border-color:var(--border)}
+.btn-new-trade{background:var(--accent);color:#1a1200;box-shadow:none;font-size:14px}
+.atr-lock-badge{background:var(--blue-bg);border-color:#2a4060;color:var(--blue);font-size:12px}
+.live-price-panel{background:linear-gradient(135deg,#1f1f30,#2a1f10);border:1px solid #4a3010}
+.live-price-val{color:var(--accent)}
+.loaded-banner{background:linear-gradient(135deg,#1f1f30,#17253a);border:1px solid #2a4060}
+#sync-bar{background:var(--bg2)!important;border:1px solid var(--border)!important}
+#sync-lbl{color:var(--green)!important}
+#sync-bar button{background:var(--bg4)!important;border:1px solid var(--border)!important;color:#fff!important;font-size:13px!important;padding:8px 12px!important;border-radius:8px!important}
+.sync-input{background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:8px 10px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono)}
+#sync-indicator{color:var(--accent)!important;font-size:13px!important}
+.jsm{background:var(--bg2);border:1px solid var(--border)}
+.jsm-val{font-size:19px;color:#fff}
+.jsm-sub{font-size:12px;margin-top:3px;font-family:var(--mono)}
+.jfbtn,.jtool{background:var(--bg3);border-color:var(--border);color:#c9c9e0;font-size:13px}
+.jfbtn.active,.jtool.add{background:var(--accent);border-color:var(--accent);color:#1a1200}
+.j-wrap{border-color:var(--border)}
+.j-table{background:var(--bg2);font-size:13px}
+.j-table thead tr.hdr2 th{background:var(--bg4);color:#c9c9e0;border-color:var(--border);font-size:11px}
+.j-table tbody tr:nth-child(even){background:#1b1b2b}.j-table tbody tr:hover{background:#25253a}
+.j-table tbody tr.row-closed{background:#142019}.j-table tbody tr.row-loss{background:#251618}
+.j-table tbody tr.row-selected{background:#2a2010!important;outline-color:var(--accent)!important}
+.j-table td{border-color:var(--border)}
+.jc,.jc-sel{color:var(--text);font-size:13px}.jc:focus{background:#2a2010}
+.jc-sel option{background:var(--bg2);color:var(--text)}
+.jlive{border-color:#2a4060;color:var(--blue);font-size:12px}
+.jdel{border-color:var(--border);color:var(--muted)}
+.j-card{background:var(--bg2);border:1px solid var(--border);box-shadow:none;border-radius:14px}
+.j-card.row-selected{background:#2a2010!important;outline-color:var(--accent)}
+.j-card-ticker{font-size:22px;color:#fff}.j-card-item{background:var(--bg3)}.j-card-val{font-size:15px}
+.j-card-notes{color:#c9c9e0;font-size:13px}
+.p-section{background:var(--bg2);border:1px solid var(--border)}
+.p-head{border-color:var(--border);font-size:14px!important;font-weight:800}
+.p-rule,.p-table td,.const-row{border-color:var(--border);font-size:14.5px}
+.const-val{color:var(--accent)}
+.exit-grid{background:var(--bg3);border-color:var(--border)}
+.tp-box{background:var(--green-bg);border:1px solid #1f4a30;border-radius:var(--radius);padding:14px 18px;margin-top:14px}
+.tp-tile{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+.app-footer{text-align:center;color:#6b6b80;font-size:12.5px;padding:18px 16px 28px}
+#placeholder{font-size:15px!important}
+@media (max-width:768px){
+  html,body{font-size:15px}
+  .content{padding:12px 10px}
+  .tab{padding:9px 14px;font-size:14px}
+  .card-val{font-size:21px!important}
+  /* טבלאות רחבות נגללות לצדדים במקום להידחס */
+  .data-table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .data-table td,.data-table th{padding:9px 10px!important;font-size:14px!important}
+  .result-grid{grid-template-columns:1fr 1fr!important}
+  .risk-btn{flex:1 1 0!important}
+  .risk-btns{flex-wrap:nowrap}
+}
+@media (max-width:480px){
+  .result-grid{grid-template-columns:1fr!important}
+  .card-val{font-size:22px!important}
+  .header-top h1{font-size:18px}
+  .tab{padding:8px 11px;font-size:13.5px}
+  .tp-grid{grid-template-columns:1fr 1fr}
+}
+
+</style>
+</head><body>
+<div class="header">
+ <div class="header-top">
+  <h1>מחשבון סוחר העל <span style="color:var(--accent)">PRO</span> <span class="v2-badge">v3</span></h1>
+  <span>O'Neil · Minervini · Livermore · PTJ · Darvas · Weinstein · Ryan</span>
+ </div>
+ <div class="tabs">
+  <div class="tab active" id="tab-calc" onclick="switchTab('calc')">מחשבון</div>
+  <div class="tab" id="tab-journal" onclick="switchTab('journal')">יומן מסחר</div>
+  <div class="tab" id="tab-principles" onclick="switchTab('principles')">עקרונות</div>
+ </div>
+</div>
+<div class="content">
+<div class="pane active" id="pane-calc">
+ <div id="loaded-banner" style="display:none" class="loaded-banner">
+  <div><span class="loaded-banner-ticker" id="lb-ticker"></span><span class="loaded-banner-atr" id="lb-atr-info"></span></div>
+  <div class="loaded-banner-text" id="lb-text"></div>
+  <button onclick="newTrade()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:#fff;font-size:11px;padding:5px 13px;cursor:pointer;font-weight:700">+ טרייד חדש</button>
+ </div>
+ <div class="ils-bar">
+  <span class="ils-bar-label">🇮🇱 שער $/₪:</span>
+  <input type="number" class="ils-input" id="ils-rate" placeholder="3.70" step="0.01" oninput="onIlsChange()">
+  <button class="ils-fetch-btn" onclick="fetchIlsRate()">🔄 שלוף שער</button>
+  <span id="ils-status" style="font-size:11px;color:var(--muted);font-family:var(--mono)"></span>
+  <div class="ils-chip" id="chip-pos" style="display:none"><span class="ils-chip-label">פוזיציה</span><span class="ils-chip-val" id="chip-pos-val" style="color:var(--blue)">—</span></div>
+  <div class="ils-chip" id="chip-risk" style="display:none"><span class="ils-chip-label">סיכון</span><span class="ils-chip-val" id="chip-risk-val" style="color:var(--red)">—</span></div>
+  <div class="ils-chip" id="chip-pnl" style="display:none"><span class="ils-chip-label">P&amp;L</span><span class="ils-chip-val" id="chip-pnl-val">—</span></div>
+  <button class="btn-new-trade" id="btn-new-trade" onclick="newTrade()">🔄 מניה חדשה</button>
+ </div>
+ <div class="input-row" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="field">
+   <label>סימול מניה</label>
+   <div class="ticker-wrap"><input type="text" id="ticker" placeholder="AAPL" onkeyup="this.value=this.value.toUpperCase()" onblur="onTickerBlur()"><div class="spinner" id="spinner"></div></div>
+   <div id="price-status"></div>
+   <div id="atr-lock-display" style="display:none"><div class="atr-lock-badge" id="atr-lock-badge">🔒 ATR נעול מכניסה</div></div>
+   <div style="margin-top:7px"><span onclick="toggleManual()" style="font-size:11px;color:var(--accent);cursor:pointer;text-decoration:underline;user-select:none">הזנה ידנית ↓</span></div>
+   <div id="manual-inputs" style="display:none;margin-top:8px">
+    <div style="display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap">
+     <div><div style="font-size:9px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">מחיר</div><input type="number" id="manual-price" placeholder="0.00" step="0.01" style="width:85px;background:var(--bg);border:1.5px solid var(--border);border-radius:4px;color:var(--text);padding:5px 8px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono)"></div>
+     <div><div style="font-size:9px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;font-weight:700">ATR(21)</div><input type="number" id="manual-atr" placeholder="0.00" step="0.001" style="width:85px;background:var(--bg);border:1.5px solid var(--border);border-radius:4px;color:var(--text);padding:5px 8px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono)"></div>
+     <button onclick="runManual()" style="background:var(--accent);color:#fff;border:none;border-radius:4px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">חשב</button>
+    </div>
+   </div>
+  </div>
+  <div class="field"><label>% סיכון לטרייד</label><div class="risk-btns"><div class="risk-btn active" onclick="setRisk(1,this)">1%</div><div class="risk-btn" onclick="setRisk(1.5,this)">1.5%</div><div class="risk-btn" onclick="setRisk(2,this)">2% מקס׳</div></div><div class="cfg-row"><label>קפיטל $<input type="number" id="cfg-capital" step="1000" onchange="onCfgChange()"></label><label>תקרה לעסקה $<input type="number" id="cfg-maxpos" step="500" onchange="onCfgChange()"></label></div><div id="risk-note" class="risk-note" style="display:none"></div></div>
+  <div class="field"><label>תאריך</label><input type="date" id="trade-date" style="background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:9px 12px;font-size:13px;direction:ltr;outline:none;width:100%;font-family:var(--mono)"></div>
+ </div>
+ <div class="warning-box" id="warn-box"></div>
+ <div id="stop-override-row" style="display:none;margin-bottom:14px">
+  <div style="display:flex;align-items:center;gap:10px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 13px">
+   <span style="font-size:13px;color:var(--text);font-weight:600">סטופ בשימוש:</span>
+   <input type="number" id="manual-stop" step="0.01" style="width:95px;background:var(--bg);border:1.5px solid var(--border);border-radius:4px;color:var(--text);padding:5px 9px;font-size:14px;direction:ltr;outline:none;font-weight:700;font-family:var(--mono)" onchange="onStopChange()" onblur="onStopChange()">
+   <span style="font-size:11px;color:var(--muted);font-family:var(--mono)" id="stop-pct-label"></span>
+   <span style="font-size:11px;color:var(--muted)">· שנה ידנית לפי שיקולך</span>
+  </div>
+ </div>
+ <div id="results" style="display:none">
+  <div class="live-price-panel" id="live-panel" style="display:none">
+   <span class="live-price-ticker" id="lp-ticker"></span><span class="live-price-val" id="lp-price">—</span>
+   <span class="live-price-chg" id="lp-chg"></span>
+   <button class="live-refresh-btn" onclick="refreshLivePrice()" id="live-refresh-btn">🔄 עדכן מחיר</button>
+   <span class="live-auto-badge" id="live-auto-badge" style="display:none">⚡ עודכן אוטומטית</span>
+   <span style="font-size:11px;color:#6a9ac8;margin-right:auto" id="lp-time"></span>
+  </div>
+  <div class="result-grid">
+   <div class="card c-blue" id="card-atr"><div class="card-label">ATR(21) — כניסה</div><div class="card-val" id="val-atr">—</div><div class="card-sub" id="sub-atr"></div></div>
+   <div class="card c-teal" id="card-stop"><div class="card-label">סטופ</div><div class="card-val" id="val-stop">—</div><div class="card-sub" id="sub-stop">P − 1.5×ATR</div></div>
+   <div class="card c-purple" id="card-pos"><div class="card-label">גודל פוזיציה</div><div class="card-val" id="val-pos">—</div><div class="card-sub" id="sub-pos"></div><div class="card-ils" id="card-pos-ils" style="color:var(--blue)"></div></div>
+   <div class="card c-green" id="card-risk"><div class="card-label">סיכון בפועל</div><div class="card-val" id="val-risk">—</div><div class="card-sub" id="sub-risk"></div><div class="card-ils" id="card-risk-ils" style="color:var(--red)"></div></div>
+  </div>
+  <div class="section-title">3 כניסות — פירמידה לטובתנו</div>
+  <table class="data-table"><thead><tr><th style="width:36px">בוצע</th><th>כניסה</th><th>מחיר</th><th>%</th><th>השקעה $</th><th>השקעה ₪</th><th>מניות</th><th>ממוצע עד כה</th><th>רווח/הפסד $</th><th>רווח/הפסד ₪</th></tr></thead><tbody id="entries-body"></tbody></table>
+  <div class="profit-box">
+   <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+    <label style="font-size:13px;color:var(--text);white-space:nowrap">מחיר סגירה:</label>
+    <span id="stock-close-price" style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent)">—</span>
+    <span style="font-size:11px;color:var(--muted)">שינוי יומי:</span>
+    <span id="stock-close-chg" style="font-family:var(--mono);font-size:12px;font-weight:700"></span>
+   </div>
+   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div class="profit-row" style="margin-bottom:0"><label>מחיר נוכחי / יציאה:</label><input type="number" id="current-price-input" placeholder="0.00" step="0.01" oninput="calcProfit();syncToJournal()"></div>
+    <button onclick="refreshLiveCalc()" id="live-calc-btn" style="display:none;background:none;border:1.5px solid #c0d8f0;border-radius:var(--radius-sm);padding:5px 11px;font-size:11px;color:var(--blue);cursor:pointer;font-weight:700">🔄 מחיר עכשיו</button>
+    <span id="live-calc-tag" style="font-family:var(--mono);font-size:12px"></span>
+   </div>
+   <div class="comm-row">
+    <label>עמלה:</label>
+    <input type="text" id="trade-commission" placeholder="5.5+5.5" style="width:120px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:5px 8px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono)" oninput="calcProfit();syncToJournal()">
+    <span id="comm-calc-display" style="font-size:12px;color:var(--muted);font-family:var(--mono)"></span>
+    <span style="font-size:11px;color:var(--muted)">מנוכה מה-P&amp;L</span>
+   </div>
+   <div class="profit-summary" id="profit-summary" style="display:none"></div>
+  </div>
+  <div id="adr-banner"></div>
+  <div class="section-title s-green" style="margin-top:8px">3 יציאות — לפי ATR כניסה</div>
+  <table class="data-table"><thead><tr><th>יציאה</th><th>מחיר יעד</th><th>מחיר נוכחי</th><th>%</th><th>מניות</th><th>ערך $</th><th>ערך ₪</th><th>R:R</th><th>רווח $</th><th>רווח ₪</th></tr></thead><tbody id="exits-body"></tbody></table>
+  <div class="section-title s-amber" style="margin-top:16px">📤 יציאות בפועל — עדכון ידני</div>
+  <div id="exit-manual-box" style="background:var(--bg2);border:1.5px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:16px"><div id="exit-manual-rows"></div></div>
+  <div class="section-title s-purple" style="margin-top:22px">ניהול סטופ</div>
+  <table class="data-table"><thead><tr><th>שלב</th><th>טריגר</th><th>סטופ חדש</th><th>פעולה</th><th>משמעות</th></tr></thead><tbody id="stop-mgmt-body"></tbody></table>
+  <div id="total-profit-box"></div>
+  <div id="trailing-stop-panel" style="display:none;margin-top:16px"></div>
+  <div class="save-bar">
+   <div><label>סטטוס</label><select id="journal-status"><option value="open">פתוחה</option><option value="be">BE — סיכון אפס 🛡</option><option value="win">זכייה ✓</option><option value="loss">הפסד ✗</option></select></div>
+   <div style="flex:1"><label>הערות</label><input type="text" id="journal-notes" placeholder="VCP breakout, נפח × 3..." onblur="syncToJournal()"></div>
+   <div style="display:flex;align-items:flex-end;gap:8px">
+    <button class="btn-save" id="btn-save-journal" onclick="this.disabled=true;saveToJournal();setTimeout(()=>this.disabled=false,2000)">💾 שמור ליומן</button>
+    <div id="save-ok" style="font-size:13px;font-weight:700;color:var(--green);display:none;align-items:center;gap:6px;padding:8px 14px;background:var(--green-bg);border-radius:6px;border:1px solid var(--green)"></div>
+   </div>
+  </div>
+ </div>
+ <div id="placeholder" style="text-align:center;padding:44px 20px;color:var(--muted);font-size:13px;line-height:1.8">הזן סימול מניה — המחיר וה-ATR יישלפו אוטומטית</div>
+</div>
+<div class="pane" id="pane-journal">
+ <div id="sync-bar">
+  <span id="sync-lbl" style="font-size:13px;font-weight:700;flex:1">☁️ סנכרון</span>
+  <input type="text" id="gs-url-input" placeholder="הדבק Apps Script URL כאן..." class="sync-input" style="flex:2;min-width:220px"><input type="password" id="gs-token-input" placeholder="סיסמת סנכרון (רשות)" class="sync-input" style="flex:1;min-width:140px" autocomplete="off">
+  <button onclick="setGsUrl(document.getElementById('gs-url-input').value);jLoadCloud();" style="background:#0a7a45;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">חבר ☁️</button>
+  <button onclick="jLoadCloud()" style="background:none;border:1.5px solid #1d6fa5;border-radius:6px;padding:6px 10px;font-size:12px;color:#1d6fa5;cursor:pointer">🔄 טען</button>
+  <button onclick="jPushAll()" style="background:none;border:1.5px solid #6b2fa0;border-radius:6px;padding:6px 10px;font-size:12px;color:#6b2fa0;cursor:pointer">☁️ דחוף הכל</button>
+  <span id="sync-indicator" style="font-size:11px;color:#0a7a45;font-weight:700"></span>
+ </div>
+ <div class="j-summary">
+  <div class="jsm c1"><div class="jsm-label">עסקאות</div><div class="jsm-val" id="jst-total">0</div></div>
+  <div class="jsm c2"><div class="jsm-label">זכיות</div><div class="jsm-val" id="jst-wins">0</div></div>
+  <div class="jsm c3"><div class="jsm-label">הפסדים</div><div class="jsm-val" id="jst-losses">0</div></div>
+  <div class="jsm c4"><div class="jsm-label">% הצלחה</div><div class="jsm-val" id="jst-winrate">—</div></div>
+  <div class="jsm c5"><div class="jsm-label">P&amp;L עסקאות סגורות</div><div class="jsm-val" id="jst-pnl">—</div><div class="jsm-sub" id="jst-pnl-open"></div></div>
+  <div class="jsm c6"><div class="jsm-label">R ממוצע (סגורות)</div><div class="jsm-val" id="jst-rr">—</div></div>
+ </div>
+ <div class="j-header-bar">
+  <div class="j-filters"><span class="j-filter-label">סינון:</span><div class="jfbtn active" onclick="setJFilter('all',this)">הכל</div><div class="jfbtn" onclick="setJFilter('open',this)">פתוחות</div><div class="jfbtn" onclick="setJFilter('be',this)">BE 🛡</div><div class="jfbtn" onclick="setJFilter('win',this)">זכיות</div><div class="jfbtn" onclick="setJFilter('loss',this)">הפסדים</div></div>
+  <div class="j-tools">
+   <span id="j-refresh-status" style="font-size:11px;color:var(--muted);font-style:italic"></span>
+   <button class="jtool" onclick="jSelectedId?loadRowToCalc(jSelectedId):switchTab('calc')" style="background:var(--blue-bg);border-color:var(--accent);color:var(--accent)">🧮 טען למחשבון</button>
+   <button class="jtool add" onclick="addEmptyRow()">+ שורה ידנית</button>
+   <button class="jtool" onclick="exportToSheets(this)" style="background:var(--green-bg);border-color:var(--green);color:var(--green)">📊 שלח ל-Sheets</button>
+   <button class="jtool" onclick="clearJournal()">🗑 מחק הכל</button>
+  </div>
+ </div>
+ <div class="j-wrap">
+  <table class="j-table">
+   <thead>
+    <tr class="hdr1"><th class="gh-base" colspan="4">בסיס</th><th class="gh-e1" colspan="6">כניסות</th><th class="gh-exit" colspan="9">יציאות בפועל</th><th class="gh-calc" colspan="4">חישוב</th><th class="gh-pnl" colspan="4">רווח / הפסד</th><th class="gh-actions" colspan="3">פעולות</th></tr>
+    <tr class="hdr2"><th>מניה</th><th>כמות</th><th>ת. כניסה</th><th>ימים</th><th>כניסה #1</th><th>מניות #1</th><th>כניסה #2</th><th>מניות #2</th><th>כניסה #3</th><th>מניות #3</th><th>יציאה #1</th><th>מניות #1</th><th>תאריך</th><th>יציאה #2</th><th>מניות #2</th><th>תאריך</th><th>יציאה #3</th><th>מניות #3</th><th>תאריך</th><th>ממוצע</th><th>שינוי $</th><th>שינוי %</th><th>שער</th><th>עמלות</th><th>P&amp;L $</th><th>% רווח</th><th>R:R</th><th>סטטוס</th><th>הערות</th><th>📡/✕</th></tr>
+   </thead>
+   <tbody id="j-tbody"></tbody>
+  </table>
+  <div class="j-empty" id="j-empty" style="display:none"><div style="font-size:32px;opacity:.2;margin-bottom:10px">📊</div><div>אין עסקאות ביומן</div></div>
+ </div>
+ <div id="j-cards"></div>
+</div>
+<div class="pane" id="pane-principles">
+ <div class="principles">
+  <div class="p-section"><div class="p-head h-blue">קבועים</div><div class="p-body"><div class="const-row"><span class="const-key">קפיטל</span><span class="const-val" id="const-capital">$50,000</span></div><div class="const-row"><span class="const-key">מקסימום לעסקה</span><span class="const-val" id="const-maxpos">$5,000 (10%)</span></div><div class="const-row"><span class="const-key">תקופת ATR</span><span class="const-val">21 ימים</span></div></div></div>
+  <div class="p-section"><div class="p-head h-red">סטופ</div><div class="p-body"><div class="p-rule"><span class="p-num">1</span><span>P − 1.5×ATR — קבוע, לא זז בין הכניסות. הגודל מחושב כך שגם אם 3 הכניסות מתבצעות, ההפסד בסטופ לא עובר את % הסיכון</span></div><div class="p-rule"><span class="p-num">2</span><span>מרחק מ-P גדול מ-7% → אזהרה + חלופה ב-7%</span></div></div></div>
+  <div class="p-section"><div class="p-head h-blue">3 כניסות — פירמידה</div><div class="p-body"><table class="p-table"><tr><th>כניסה</th><th>מחיר</th><th>%</th></tr><tr><td>#1</td><td>P</td><td><span class="tag tag-blue">40%</span></td></tr><tr><td>#2</td><td>P + 1×ATR</td><td><span class="tag tag-teal">35%</span></td></tr><tr><td>#3</td><td>P + 2×ATR</td><td><span class="tag tag-teal">25%</span></td></tr></table></div></div>
+  <div class="p-section"><div class="p-head h-green">3 יציאות</div><div class="p-body"><table class="p-table"><tr><th>יציאה</th><th>מחיר</th><th>%</th></tr><tr><td>#1</td><td>P + 3×ATR (2R) / +20%</td><td><span class="tag tag-blue">40%</span></td></tr><tr><td>#2</td><td>P + 4.5×ATR (3R) / +30%</td><td><span class="tag tag-green">30%</span></td></tr><tr><td>#3</td><td>+22.5% / +45%</td><td><span class="tag tag-amber">30%</span></td></tr></table></div></div>
+  <div class="p-section"><div class="p-head h-purple">כללי ברזל</div><div class="p-body"><div class="p-rule"><span class="p-num">1</span><span>לא מוסיפים לפוזיציה מפסידה — אף פעם</span></div><div class="p-rule"><span class="p-num">2</span><span>גודל הפוזיציה נגזר מהסטופ — לא להיפך</span></div><div class="p-rule"><span class="p-num">3</span><span>R:R מינימלי 2:1</span></div><div class="p-rule"><span class="p-num">4</span><span>3 הפסדים ברצף → הורד גודל ל-50% לפחות שבוע</span></div><div class="p-rule"><span class="p-num">5</span><span>Drawdown $5,000 (10%) → מזומן מלא + ניתוח</span></div></div></div>
+ </div>
+</div>
+</div>
+<script>
+// ═══════════════ מחשבון סוחר העל PRO v3 ═══════════════
+// v3 נבנה על בסיס v2 (index6). כל שינוי מסומן בהערה "v3:".
+const TWELVEDATA_KEY='bd65f782ec4e4929828b33032ab4a42e';
+const STORAGE_KEY='pro_tj_v2';            // אותו יומן כמו v2 — כדי שהנתונים יישארו
+const ATR_STORE_KEY='pro_atr_store_v2';
+const DEFAULT_GS_URL='https://script.google.com/macros/s/AKfycbwRIhK66_fHb_E9gSpQEbuOXbIbY-KWqAVdZIh4GTGRyebTMzgaMj1QYJkCpO5k2B0d/exec';
+const ENTRY_W=[0.40,0.35,0.25];           // חלוקת כניסות
+const EXIT_W=[0.40,0.30,0.30];            // חלוקת יציאות
+const MAX_STOP_PCT=7;
+
+// v3: קפיטל ותקרה לעסקה ניתנים לשינוי (נשמרים במכשיר)
+let CAPITAL=parseFloat(localStorage.getItem('cfg_capital'))||50000;
+let MAX_POS=parseFloat(localStorage.getItem('cfg_maxpos'))||5000;
+
+let riskPct=1,currentPrice=null,currentATR=null,currentTicker='',currentDate='';
+let entryP=null;                          // מחיר כניסה #1 (נעול ביומן)
+let currentJournalId=null,entryData=[],customPrices=[null,null,null],manualPriceSet=[false,false,false];
+let executedEntries=[true,false,false];
+let sharesLocked=false;                   // v3: כמויות מהיומן/ידניות לא נדרסות
+let currentStop=null,plan=null;
+let exitManual=emptyExits();
+let jFilter='all',jSelectedId=null;
+let APPS_SCRIPT_URL=localStorage.getItem('gs_url')||DEFAULT_GS_URL;
+let GS_TOKEN=localStorage.getItem('gs_token')||'';
+let ilsRate=parseFloat(localStorage.getItem('ils_rate'))||0;
+let lastNums={pos:0,risk:0,net:null};
+
+function emptyExits(){return[0,1,2].map(()=>({price:null,shares:null,date:'',executed:false}));}
+function $(id){return document.getElementById(id);}
+function todayLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// v3: ניקוי טקסט לפני הצגה (מונע הרצת קוד מתוך היומן)
+function esc(s){return String(s==null?'':s).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));}
+function idEq(a,b){return String(a)===String(b);}
+function touch(r){r.updatedAt=Date.now();return r;}
+
+$('trade-date').value=todayLocal();
+if(ilsRate>0)$('ils-rate').value=ilsRate.toFixed(2);
+
+// ─── פורמט ───
+// v3: מינוס מוצג תמיד לפני הסכום
+function fmtD(n){n=Number(n)||0;return(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtDs(n){return(n>0?'+':'')+fmtD(n);}
+function fmt(n,d){return Number(n).toFixed(d!==undefined?d:2);}
+function fmtPct(n,d){return(n>0?'+':'')+fmt(n,d===undefined?1:d)+'%';}
+function getIls(){return parseFloat($('ils-rate').value)||0;}
+function fmtIls(n){return'₪'+Math.abs(n).toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function fmtIlsS(n){return(n<0?'-':n>0?'+':'')+fmtIls(n);}
+function ilsCell(usd){const r=getIls();if(!r||!usd)return'<span style="color:var(--muted);font-size:11px">—</span>';return'<span style="color:var(--blue);font-size:12px;font-family:var(--mono)">'+fmtIls(usd*r)+'</span>';}
+function ilsCellPL(usd){const r=getIls();if(!r||usd==null)return'<span style="color:var(--muted);font-size:11px">—</span>';const ils=usd*r;return'<span style="font-size:12px;font-family:var(--mono);color:'+(ils>=0?'var(--green)':'var(--red)')+'">'+fmtIlsS(ils)+'</span>';}
+// v3: פסיק עשרוני ("5,5") נקרא כ-5.5
+function evalComm(s){if(!s&&s!==0)return 0;if(typeof s==='number')return Math.abs(s);try{let t=String(s).trim();if(!t.includes('.'))t=t.replace(/,/g,'.');else t=t.replace(/,/g,'');const clean=t.replace(/[^\d+\-.*\/() ]/g,'');const r=Function('"use strict";return ('+clean+')')();return isFinite(r)?Math.abs(r):0;}catch(e){return parseFloat(s)||0;}}
+
+// ─── הגדרות קפיטל ───
+function onCfgChange(){
+  const c=parseFloat($('cfg-capital').value),m=parseFloat($('cfg-maxpos').value);
+  if(c>0){CAPITAL=c;localStorage.setItem('cfg_capital',c);}
+  if(m>0){MAX_POS=m;localStorage.setItem('cfg_maxpos',m);}
+  renderConstants();
+  if(entryP&&currentATR)recalcFromStop();
+}
+function renderConstants(){
+  if($('cfg-capital'))$('cfg-capital').value=CAPITAL;if($('cfg-maxpos'))$('cfg-maxpos').value=MAX_POS;
+  if($('const-capital'))$('const-capital').textContent='$'+CAPITAL.toLocaleString('en-US');
+  if($('const-maxpos'))$('const-maxpos').textContent='$'+MAX_POS.toLocaleString('en-US')+' ('+fmt(MAX_POS/CAPITAL*100,0)+'%)';
+}
+
+// ─── שקל ───
+function onIlsChange(){
+  ilsRate=getIls();if(ilsRate>0)localStorage.setItem('ils_rate',ilsRate.toFixed(4));
+  if($('results').style.display!=='none'&&plan){renderAll();}else refreshIlsChips();
+}
+function refreshIlsChips(){
+  const r=getIls();
+  if(!r){['chip-pos','chip-risk','chip-pnl'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});return;}
+  if(lastNums.pos)showChip('chip-pos','chip-pos-val',lastNums.pos*r,'pos');
+  if(lastNums.risk)showChip('chip-risk','chip-risk-val',lastNums.risk*r,'neg');
+  if(lastNums.net!=null&&$('profit-summary').style.display!=='none')showChip('chip-pnl','chip-pnl-val',lastNums.net*r,lastNums.net>=0?'pos':'neg');
+  else{const el=$('chip-pnl');if(el)el.style.display='none';}
+}
+function showChip(chipId,valId,amount,cls){
+  const chip=$(chipId),val=$(valId);if(!chip||!val)return;
+  chip.style.display='inline-flex';val.textContent=cls==='pos'||cls==='neg'?fmtIlsS(amount):fmtIls(amount);
+  if(chipId==='chip-risk')val.textContent=fmtIls(amount);
+  if(chipId==='chip-pos')val.textContent=fmtIls(amount);
+  val.style.color=cls==='pos'?'var(--green)':cls==='neg'?'var(--red)':'var(--text)';
+}
+
+// ─── API cache ───
+// v3: מפתחות נפרדים לנתון הגולמי ולמחיר החי (ב-v2 הם התנגשו והכפתורים נתקעו)
+const _apiCache={};
+function _cacheGet(key){const c=_apiCache[key];if(c&&Date.now()-c.ts<5*60*1000)return c.data;return null;}
+function _cacheSet(key,data){_apiCache[key]={data,ts:Date.now()};}
+
+async function fetchIlsRate(force=false){
+  const btn=document.querySelector('.ils-fetch-btn'),st=$('ils-status');
+  if(!force){const cached=_cacheGet('ILS');if(cached){$('ils-rate').value=cached.toFixed(2);onIlsChange();if(st)st.textContent='✓ '+cached.toFixed(3)+'  (cache)';return;}}
+  if(btn){btn.textContent='⏳';btn.style.pointerEvents='none';}if(st)st.textContent='שולף שער...';
+  try{const res=await fetch('https://api.twelvedata.com/price?symbol=USD/ILS&apikey='+TWELVEDATA_KEY);const data=await res.json();if(!data.price)throw new Error();
+    const rate=parseFloat(data.price);$('ils-rate').value=rate.toFixed(2);_cacheSet('ILS',rate);if(st){st.textContent='✓ '+rate.toFixed(3);st.style.color='var(--green)';}onIlsChange();
+  }catch(e){if(st){st.textContent='⚠️ הזן ידנית';st.style.color='var(--amber)';}}
+  finally{if(btn){btn.textContent='🔄 שלוף שער';btn.style.pointerEvents='';}if(st)setTimeout(()=>st.textContent='',5000);}
+}
+async function fetchLivePrice(ticker,force=false){
+  const key='LIVEQ_'+ticker;
+  if(!force){const c=_cacheGet(key);if(c)return c;}
+  try{const res=await fetch('https://api.twelvedata.com/quote?symbol='+encodeURIComponent(ticker)+'&apikey='+TWELVEDATA_KEY);const data=await res.json();if(data.status==='error'||!data.close)throw new Error();
+    const result={price:parseFloat(data.close),chg:parseFloat(data.change)||0,chgPct:parseFloat(data.percent_change)||0,time:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
+    _cacheSet(key,result);return result;
+  }catch(e){return null;}
+}
+function updateLivePanel(ticker,price,chg,chgPct,time){
+  const panel=$('live-panel');if(!panel)return;panel.style.display='flex';
+  $('lp-ticker').textContent=ticker;$('lp-price').textContent='$'+price.toFixed(2);
+  const chgEl=$('lp-chg');chgEl.textContent=(chg>=0?'+':'')+chg.toFixed(2)+' ('+fmtPct(chgPct,2)+')';chgEl.className='live-price-chg '+(chg>=0?'pos':'neg');
+  if(time)$('lp-time').textContent='עודכן '+time;
+}
+function applyLive(live){
+  updateLivePanel(currentTicker,live.price,live.chg,live.chgPct,live.time);
+  $('current-price-input').value=live.price.toFixed(2);
+  window._lastDailyChg=live.chg;window._lastDailyChgPct=live.chgPct;
+  const scp=$('stock-close-price'),scc=$('stock-close-chg');
+  if(scp)scp.textContent='$'+live.price.toFixed(2);
+  if(scc){scc.textContent=(live.chg>=0?'+':'')+live.chg.toFixed(2)+' ('+fmtPct(live.chgPct,2)+')';scc.style.color=live.chg>=0?'var(--green)':'var(--red)';}
+  calcProfit();
+  if(currentJournalId){const d=jLoad();const r=d.find(x=>idEq(x.id,currentJournalId));if(r){r.curP=+live.price.toFixed(2);r.dailyChg=+live.chg.toFixed(2);r.dailyChgPct=+live.chgPct.toFixed(2);touch(r);jSave(d);}}
+}
+// v3: הכפתור חוזר למצב רגיל גם אם משהו נכשל
+async function refreshLivePrice(){
+  if(!currentTicker||currentTicker==='ידני')return;
+  const btn=$('live-refresh-btn');if(btn){btn.textContent='⏳';btn.style.pointerEvents='none';}
+  try{
+    const live=await fetchLivePrice(currentTicker,true);
+    if(live){applyLive(live);const badge=$('live-auto-badge');if(badge){badge.style.display='inline';setTimeout(()=>badge.style.display='none',3000);}}
+    else{const t=$('lp-time');if(t)t.textContent='⚠️ שגיאת API';}
+  }finally{if(btn){btn.textContent='🔄 עדכן מחיר';btn.style.pointerEvents='';}}
+}
+async function refreshLiveCalc(){
+  if(!currentTicker||currentTicker==='ידני')return;
+  const btn=$('live-calc-btn'),tag=$('live-calc-tag');
+  btn.textContent='⏳';btn.style.pointerEvents='none';
+  try{
+    const live=await fetchLivePrice(currentTicker,true);
+    if(live){const col=live.chg>=0?'var(--green)':'var(--red)';
+      tag.innerHTML='<span style="font-weight:700;color:'+col+';background:'+(live.chg>=0?'var(--green-bg)':'var(--red-bg)')+';padding:2px 9px;border-radius:9px">$'+live.price.toFixed(2)+' '+(live.chg>=0?'+':'')+live.chg.toFixed(2)+'</span>';
+      applyLive(live);}
+    else tag.innerHTML='<span style="color:var(--red);font-size:11px">שגיאת API</span>';
+  }finally{btn.textContent='🔄 מחיר עכשיו';btn.style.pointerEvents='';}
+}
+
+// ─── טרייד חדש / ידני ───
+function resetTradeState(){
+  currentJournalId=null;currentPrice=null;currentATR=null;currentTicker='';currentDate='';entryP=null;currentStop=null;plan=null;
+  customPrices=[null,null,null];manualPriceSet=[false,false,false];executedEntries=[true,false,false];sharesLocked=false;entryData=[];
+  exitManual=emptyExits();lastNums={pos:0,risk:0,net:null};
+}
+function newTrade(){
+  resetTradeState();
+  $('ticker').value='';$('price-status').innerHTML='';
+  $('results').style.display='none';$('placeholder').style.display='block';$('placeholder').textContent='הזן סימול מניה לחישוב';
+  $('profit-summary').style.display='none';$('current-price-input').value='';
+  $('loaded-banner').style.display='none';$('atr-lock-display').style.display='none';
+  $('live-panel').style.display='none';$('live-calc-btn').style.display='none';$('stop-override-row').style.display='none';
+  $('warn-box').classList.remove('on');
+  $('trade-date').value=todayLocal();
+  $('journal-notes').value='';$('journal-status').value='open';$('trade-commission').value='';
+  ['chip-pos','chip-risk','chip-pnl'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
+  const b1=$('live-refresh-btn');if(b1){b1.textContent='🔄 עדכן מחיר';b1.style.pointerEvents='';}
+  const b2=$('live-calc-btn');if(b2){b2.textContent='🔄 מחיר עכשיו';b2.style.pointerEvents='';}
+}
+function toggleManual(){const el=$('manual-inputs');el.style.display=el.style.display==='none'||el.style.display===''?'block':'none';}
+function runManual(){
+  const ticker=$('ticker').value.trim().toUpperCase()||'ידני';
+  const price=parseFloat($('manual-price').value),atr=parseFloat($('manual-atr').value);
+  if(!price||price<=0){alert('הזן מחיר כניסה תקין');return;}if(!atr||atr<=0){alert('הזן ATR תקין');return;}
+  const keepDate=$('trade-date').value;
+  resetTradeState();                     // v3: מאפס גם מחיר כניסה נעול מטרייד קודם
+  $('trade-date').value=keepDate||todayLocal();
+  $('current-price-input').value='';$('profit-summary').style.display='none';$('atr-lock-display').style.display='none';$('loaded-banner').style.display='none';
+  currentPrice=price;currentATR=atr;currentTicker=ticker;currentDate='ידני';entryP=price;
+  $('price-status').innerHTML=esc(ticker)+' | $'+price.toFixed(2)+'&nbsp;<span style="color:var(--muted)">ATR: $'+atr.toFixed(2)+'</span>';
+  startPlan();
+}
+function setRisk(v,el){
+  riskPct=v;document.querySelectorAll('.risk-btn').forEach(b=>b.classList.remove('active'));if(el&&el.classList)el.classList.add('active');
+  if(!entryP||!currentATR)return;
+  if(sharesLocked){showRiskNote('טרייד קיים — כמות המניות לא משתנה כשמשנים % סיכון');renderAll();return;}
+  recalcFromStop();
+}
+function markRiskBtn(v){document.querySelectorAll('.risk-btn').forEach(b=>{const m=(b.getAttribute&&b.getAttribute('onclick'))||'';b.classList.remove('active');if(m.includes('setRisk('+v+','))b.classList.add('active');});}
+let tickerTimer=null;
+function onTickerBlur(){
+  const t=$('ticker').value.trim().toUpperCase();if(!t)return;
+  if(t===currentTicker&&plan)return;
+  // v3: מניה אחרת = טרייד חדש, גם אם טרייד מהיומן היה טעון (ב-v2 זה נכתב לשורה הישנה)
+  if(currentTicker&&t!==currentTicker){newTrade();$('ticker').value=t;}
+  clearTimeout(tickerTimer);tickerTimer=setTimeout(()=>fetchAll(t),400);
+}
+
+// ─── שליפת נתונים ───
+// v3: ATR מהיום האחרון שנסגר (בשעות המסחר הנר של היום עדיין לא שלם)
+function nyNow(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{date:g('year')+'-'+g('month')+'-'+g('day'),mins:(+g('hour')%24)*60+(+g('minute'))};}
+function pickClosedATR(values){
+  if(!values||!values.length)return null;
+  const ny=nyNow(),v0=values[0];
+  const d0=(v0.datetime||'').split(' ')[0];
+  if(d0===ny.date&&ny.mins<16*60&&values[1])return{atr:parseFloat(values[1].atr),date:(values[1].datetime||'').split(' ')[0],partialSkipped:true};
+  return{atr:parseFloat(v0.atr),date:d0,partialSkipped:false};
+}
+// מחזיר true אם הצליח
+async function fetchAll(ticker){
+  const spinner=$('spinner'),status=$('price-status');
+  spinner.classList.add('on');status.textContent='שולף נתונים...';
+  $('warn-box').classList.remove('on');$('placeholder').style.display='none';
+  try{
+    const BASE='https://api.twelvedata.com',K='&apikey='+TWELVEDATA_KEY,sym=encodeURIComponent(ticker);
+    let quoteData=_cacheGet('RAWQ_'+ticker),atrData=_cacheGet('ATR_'+ticker);
+    if(!quoteData||!atrData){
+      status.textContent='שולף מחיר + ATR במקביל...';
+      const [qRes,aRes]=await Promise.all([fetch(BASE+'/quote?symbol='+sym+K),fetch(BASE+'/atr?symbol='+sym+'&interval=1day&time_period=21&outputsize=2'+K)]);
+      const [qJson,aJson]=await Promise.all([qRes.json(),aRes.json()]);
+      if(qJson.status==='error')throw new Error(qJson.message||'טיקר לא נמצא: '+ticker);
+      if(aJson.status==='error')throw new Error('שגיאת ATR: '+aJson.message);
+      if(!qJson.close)throw new Error('אין נתוני מחיר עבור '+ticker);
+      if(!aJson.values||!aJson.values[0])throw new Error('אין נתוני ATR עבור '+ticker);
+      quoteData=qJson;atrData=aJson;_cacheSet('RAWQ_'+ticker,quoteData);_cacheSet('ATR_'+ticker,atrData);
+    }else status.textContent='נטען מ-cache...';
+    const latestClose=parseFloat(quoteData.close),prevClose=parseFloat(quoteData.previous_close)||latestClose;
+    const latestDate=quoteData.datetime?.split(' ')[0]||todayLocal();
+    const changePct=prevClose?((latestClose-prevClose)/prevClose)*100:0;
+    const picked=pickClosedATR(atrData.values);
+    if(!picked||!picked.atr)throw new Error('לא מספיק נתונים לחישוב ATR');
+    let useATR=picked.atr,useEntryP=latestClose,atrIsLocked=false;
+    if(currentJournalId){const locked=atrGet(currentJournalId);if(locked&&locked.atr){useATR=locked.atr;if(locked.entryPrice)useEntryP=locked.entryPrice;atrIsLocked=true;$('atr-lock-badge').textContent='🔒 ATR נעול: $'+useATR.toFixed(4)+' | כניסה: $'+useEntryP.toFixed(2)+' ('+(locked.date||'')+')';$('atr-lock-display').style.display='block';}}
+    else $('atr-lock-display').style.display='none';
+    currentPrice=latestClose;currentATR=useATR;currentTicker=ticker;currentDate=latestDate;entryP=useEntryP;
+    window._lastDailyChg=latestClose-prevClose;window._lastDailyChgPct=changePct;
+    const lockStr=atrIsLocked?' <span style="background:var(--blue-bg);color:var(--blue);font-size:12.5px;padding:1px 7px;border-radius:10px;font-weight:700">ATR נעול</span>':(picked.partialSkipped?' <span style="color:var(--muted);font-size:11px">ATR של '+esc(picked.date)+' (יום סגור)</span>':'');
+    status.innerHTML=esc(ticker)+' | '+fmtD(latestClose)+'&nbsp;<span style="color:'+(changePct>=0?'var(--green)':'var(--red)')+';font-weight:700">'+fmtPct(changePct,2)+'</span>'+lockStr;
+    updateLivePanel(ticker,latestClose,latestClose-prevClose,changePct,'');
+    const scp=$('stock-close-price'),scc=$('stock-close-chg');
+    if(scp)scp.textContent='$'+latestClose.toFixed(2);
+    if(scc){const dchg=latestClose-prevClose;scc.textContent=(dchg>=0?'+':'')+dchg.toFixed(2)+' ('+fmtPct(changePct,2)+')';scc.style.color=dchg>=0?'var(--green)':'var(--red)';}
+    if(!currentJournalId){startPlan();$('current-price-input').value=fmt(currentPrice,2);calcProfit();}
+    $('live-calc-btn').style.display='inline-block';
+    return true;
+  }catch(e){
+    status.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>';
+    if(!currentJournalId){$('results').style.display='none';$('placeholder').style.display='block';$('placeholder').textContent=e.message;currentPrice=null;currentATR=null;entryP=null;plan=null;}
+    return false;
+  }finally{spinner.classList.remove('on');}
+}
+
+// ─── ליבת החישוב ───
+function autoStop(P,ATR){const atrStop=P-1.5*ATR,pct=(P-atrStop)/P*100;return pct>MAX_STOP_PCT?{stop:P*(1-MAX_STOP_PCT/100),capped:true,atrPct:pct}:{stop:atrStop,capped:false,atrPct:pct};}
+function defaultEntryPrices(){return[entryP,entryP+currentATR,entryP+2*currentATR];}
+function activePrices(){const d=defaultEntryPrices();return d.map((p,i)=>customPrices[i]!=null?customPrices[i]:p);}
+function splitShares(N,w){const a=Math.round(N*w[0]),b=Math.round(N*w[1]);let c=N-a-b;let bb=b;if(c<0){bb=Math.max(0,b+c);c=0;}return[a,bb,c];}
+// v3: הגודל מחושב על כל הפירמידה — 3 הכניסות מול הסטופ הקבוע — ובכמות שלמה של מניות
+function sizePlan(stop){
+  const pp=defaultEntryPrices();
+  const riskPerUnit=ENTRY_W.reduce((a,w,i)=>a+w*(pp[i]-stop),0);
+  const costPerUnit=ENTRY_W.reduce((a,w,i)=>a+w*pp[i],0);
+  const budget=CAPITAL*riskPct/100;
+  const tRisk=budget/riskPerUnit,tCap=MAX_POS/costPerUnit;
+  const N=Math.max(0,Math.floor(Math.min(tRisk,tCap)+1e-9));
+  return{N,bindsCap:tCap<tRisk,tRisk,tCap,budget};
+}
+function startPlan(){
+  const s=autoStop(entryP,currentATR);
+  const wb=$('warn-box');
+  if(s.capped){wb.innerHTML='⚠️ הסטופ המחושב ('+fmt(s.atrPct,1)+'% מ-P) חורג מ-'+MAX_STOP_PCT+'% — עבר אוטומטית לסטופ '+MAX_STOP_PCT+'%: <strong>'+fmtD(s.stop)+'</strong>';wb.classList.add('on');$('card-stop').classList.add('warn');$('card-stop').classList.remove('c-teal');}
+  else{wb.classList.remove('on');$('card-stop').classList.remove('warn');$('card-stop').classList.add('c-teal');}
+  currentStop=s.stop;$('stop-override-row').style.display='block';$('manual-stop').value=fmt(s.stop,2);
+  buildEntries(true);renderAll();
+}
+function recalcFromStop(){buildEntries(!sharesLocked);renderAll();}
+function buildEntries(resize){
+  const pp=defaultEntryPrices();
+  let sh=entryData.length?entryData.map(e=>e.shares):[0,0,0],sz=null;
+  if(resize){sz=sizePlan(currentStop);sh=splitShares(sz.N,ENTRY_W);}
+  entryData=[{lbl:'#1',defaultPrice:pp[0],pct:'40% מהאחזקה',tagCls:'tag-blue',shares:sh[0]},{lbl:'#2',defaultPrice:pp[1],pct:'35% מהאחזקה',tagCls:'tag-teal',shares:sh[1]},{lbl:'#3',defaultPrice:pp[2],pct:'25% מהאחזקה',tagCls:'tag-teal',shares:sh[2]}];
+  if(sz)window._lastSize=sz;
+}
+function onStopChange(){
+  const stop=parseFloat($('manual-stop').value);if(!stop||stop<=0||!entryP)return;
+  // v3: סטופ חייב להיות מתחת למחיר הכניסה (אין תמיכה בשורט)
+  if(stop>=entryP){$('stop-pct-label').innerHTML='<span style="color:var(--red);font-weight:700">⚠️ הסטופ חייב להיות מתחת לכניסה '+fmtD(entryP)+' — לא חושב</span>';return;}
+  if(Math.abs(stop-currentStop)<1e-9&&plan)return;
+  currentStop=stop;recalcFromStop();syncToJournal();
+}
+function showRiskNote(t){const el=$('risk-note');if(el){el.textContent=t;el.style.display=t?'block':'none';}}
+
+// נתוני תוכנית מלאים — מקור אחד לכל הטבלאות
+function computePlan(){
+  const P=entryP,ATR=currentATR,stop=currentStop,stopDist=P-stop;
+  const prices=activePrices(),sh=entryData.map(e=>e.shares);
+  const N=sh.reduce((a,b)=>a+b,0);
+  const planInv=sh.reduce((a,s,i)=>a+s*prices[i],0);
+  const planAvg=N>0?planInv/N:P;
+  const planRisk=sh.reduce((a,s,i)=>a+s*(prices[i]-stop),0);
+  const ex=entryData.map((e,i)=>executedEntries[i]?e.shares:0),held=ex.reduce((a,b)=>a+b,0);
+  const execInv=ex.reduce((a,s,i)=>a+s*prices[i],0),avg=held>0?execInv/held:P;
+  const execRisk=ex.reduce((a,s,i)=>a+s*(prices[i]-stop),0);
+  const adrPct=ATR/P*100,isVol=adrPct>=4;
+  let t,n;
+  if(isVol){t=[P*1.20,P*1.30,P*1.45];n=['+20%','+30%','+45%'];}
+  else{t=[P+3*ATR,P+4.5*ATR,P*1.225];n=null;}
+  const exs=splitShares(N,EXIT_W);
+  // v3: תווית R אמיתית לפי מרחק הסטופ (ב-v2 נכתב 3R/4.5R במקום 2R/3R)
+  const labels=t.map((x,i)=>{const r=(x-P)/stopDist;const rs=fmt(r,1)+'R';return n?n[i]+' · '+rs:(i===2?'+22.5% · '+rs:rs);});
+  return{P,ATR,stop,stopDist,prices,sh,N,planInv,planAvg,planRisk,held,avg,execInv,execRisk,adrPct,isVol,targets:t,labels,exs};
+}
+function renderAll(){
+  if(!entryP||!currentATR||currentStop==null)return;
+  plan=computePlan();
+  renderCards();renderEntries();renderExits();renderStopMgmt();renderTrailingStopPanel();renderExitManual();
+  $('results').style.display='block';$('placeholder').style.display='none';
+  $('live-calc-btn').style.display=currentTicker&&currentTicker!=='ידני'?'inline-block':'none';
+  calcProfit();
+}
+function renderCards(){
+  const p=plan,r=getIls(),sz=window._lastSize;
+  $('val-atr').textContent=fmtD(p.ATR);$('sub-atr').textContent=(currentTicker||'')+' · '+(currentDate||'')+' · '+fmt(p.ATR/p.P*100,1)+'% מ-P';
+  $('val-stop').textContent=fmtD(p.stop);$('sub-stop').textContent=fmt(p.stopDist/p.P*100,1)+'% מ-P';
+  $('stop-pct-label').textContent=fmt(p.stopDist/p.P*100,1)+'% מכניסה #1';
+  const cardPos=$('card-pos');
+  const capped=!sharesLocked&&sz&&sz.bindsCap;
+  if(capped){cardPos.classList.add('capped');cardPos.classList.remove('c-purple');}else{cardPos.classList.remove('capped');cardPos.classList.add('c-purple');}
+  $('val-pos').textContent=fmtD(p.planInv);
+  $('sub-pos').innerHTML='<span style="font-size:16px;font-weight:800;color:var(--text);font-family:var(--mono)">'+p.N+'</span><span style="font-size:12.5px;color:var(--muted);margin-right:4px"> מניות (3 כניסות)</span>'+(capped?'<span style="font-size:12px;color:var(--amber)"> (מוגבל בתקרה)</span>':'');
+  $('val-risk').textContent=fmtD(p.planRisk);
+  const pctCap=p.planRisk/CAPITAL*100;
+  $('sub-risk').textContent=fmt(pctCap,2)+'% מהקפיטל אם כל הכניסות מתבצעות · כניסה #1 בלבד: '+fmtD(p.sh[0]*p.stopDist);
+  lastNums.pos=p.planInv;lastNums.risk=p.planRisk;
+  const cpils=$('card-pos-ils'),crils=$('card-risk-ils');
+  if(r>0){cpils.style.display='block';cpils.textContent=fmtIls(p.planInv*r);crils.style.display='block';crils.textContent=fmtIls(p.planRisk*r);}else{cpils.style.display='none';crils.style.display='none';}
+  // v3: הסבר מה קבע את הגודל
+  if(sharesLocked)showRiskNote('כמויות המניות לפי מה שנשמר ביומן / הוזן ידנית');
+  else if(sz&&p.N<1)showRiskNote('⚠️ המניה יקרה מדי לתקרה — אין אפילו מניה אחת. הגדל תקרה או הורד סיכון');
+  else if(sz&&sz.bindsCap)showRiskNote('התקרה של '+fmtD(MAX_POS)+' קובעת את הגודל, לא ה-'+riskPct+'%. הסיכון בפועל: '+fmt(pctCap,2)+'% מהקפיטל');
+  else showRiskNote('');
+}
+function renderEntries(){
+  const p=plan,cp=parseFloat($('current-price-input').value)||0,r=getIls();
+  let cs=0,ci=0;
+  $('entries-body').innerHTML=entryData.map((e,i)=>{
+    const price=p.prices[i],sh=e.shares,invest=sh*price,exec=executedEntries[i];
+    if(exec){cs+=sh;ci+=sh*price;}
+    const avg=exec&&cs>0?ci/cs:null;
+    let plCell='<span style="color:var(--muted)">—</span>',plIls=plCell;
+    if(exec&&cp>0){const pl=(cp-price)*sh;plCell='<span class="num '+(pl>=0?'profit-pos':'profit-neg')+'">'+fmtDs(pl)+'</span>';plIls=ilsCellPL(pl);}
+    return '<tr style="'+(exec?'':'opacity:.55')+'">'+
+      '<td style="text-align:center"><input type="checkbox" '+(exec?'checked':'')+' onchange="toggleExecEntry('+i+',this.checked)" style="width:16px;height:16px;accent-color:var(--green);cursor:pointer"></td>'+
+      '<td>'+e.lbl+'</td>'+
+      '<td><input class="entry-price-input" type="number" value="'+fmt(price,2)+'" step="0.01" onchange="onPriceChange('+i+',this.value)"></td>'+
+      '<td><span class="tag '+e.tagCls+'">'+e.pct+'</span></td>'+
+      '<td><span class="num">'+(exec?fmtD(invest):'—')+'</span></td>'+
+      '<td>'+(exec&&r>0?'<span style="color:var(--blue);font-size:12px;font-family:var(--mono)">'+fmtIls(invest*r)+'</span>':'<span style="color:var(--muted)">—</span>')+'</td>'+
+      '<td><input class="entry-price-input" type="number" value="'+sh+'" step="1" min="0" style="width:56px" onchange="onSharesChange('+i+',this.value)"></td>'+
+      '<td>'+(avg?'<span class="num">'+fmtD(avg)+'</span>':'<span style="color:var(--muted)">—</span>')+'</td>'+
+      '<td>'+plCell+'</td><td>'+plIls+'</td></tr>';
+  }).join('');
+}
+function renderExits(){
+  const p=plan,r=getIls();
+  const saved=[0,1,2].map(i=>{const el=$('exp-'+i);return el&&el.value?el.value:'';});
+  const tags=[['40% מהאחזקה','tag-blue'],['30% מהאחזקה','tag-green'],['30% — אחרון','tag-amber']];
+  let tot=0;
+  $('exits-body').innerHTML=p.targets.map((tg,i)=>{
+    const ep=parseFloat(saved[i])||tg,sh=p.exs[i],pl=(ep-p.planAvg)*sh;tot+=pl;
+    const rr=(ep-p.P)/p.stopDist;
+    return '<tr><td>#'+(i+1)+' <span style="font-size:12px;color:var(--muted)">'+p.labels[i]+'</span></td>'+
+      '<td><span class="num">'+fmtD(tg)+'</span></td>'+
+      '<td><input class="entry-price-input" id="exp-'+i+'" type="number" value="'+esc(saved[i])+'" placeholder="'+fmt(tg,2)+'" step="0.01" style="width:90px" onchange="renderExits();renderTotalProfit()"></td>'+
+      '<td><span class="tag '+tags[i][1]+'">'+tags[i][0]+'</span></td>'+
+      '<td><span class="num">'+sh+'</span></td>'+
+      '<td><span class="num">'+fmtD(ep*sh)+'</span></td>'+
+      '<td>'+ilsCell(ep*sh)+'</td>'+
+      '<td><span class="num rr-val">'+(rr>0?fmt(rr,1)+'R':'—')+'</span></td>'+
+      '<td><span class="num '+(pl>=0?'profit-pos':'profit-neg')+'">'+fmtDs(pl)+'</span></td>'+
+      '<td>'+ilsCellPL(pl)+'</td></tr>';
+  }).join('');
+  const ac=p.isVol?'#ffb020':'#4ade80',ab=p.isVol?'#2a1f10':'#13281c',abd=p.isVol?'#4a3010':'#1f4a30';
+  $('adr-banner').innerHTML='<div style="background:'+ab+';border:1.5px solid '+abd+';border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:16px">'+(p.isVol?'⚡':'✓')+'</span><div><div style="font-size:14px;font-weight:700;color:'+ac+'">ATR '+fmt(p.adrPct,1)+'% מהמחיר — '+(p.isVol?'יציאות לפי % (מניה תנודתית)':'יציאות לפי ATR (מניה יציבה)')+'</div><div style="font-size:13px;color:'+ac+';opacity:.85;margin-top:2px">יעדים מכניסה #1: '+fmtD(p.P)+' · רווח בטבלה מול ממוצע כל הכניסות '+fmtD(p.planAvg)+'</div></div></div>';
+  renderTotalProfit();
+}
+// v3: כל השורות מחושבות באותה שיטה — הסכום תמיד שווה לסה"כ
+function renderTotalProfit(){
+  const p=plan;if(!p)return;const r=getIls();
+  const eps=p.targets.map((tg,i)=>parseFloat($('exp-'+i)?.value)||tg);
+  const pls=eps.map((e,i)=>p.exs[i]*(e-p.planAvg)),tot=pls.reduce((a,b)=>a+b,0);
+  const pct=p.planInv>0?tot/p.planInv*100:0,rr=p.planRisk>0?tot/p.planRisk:0;
+  const box=(l,v,b)=>'<div class="tp-tile"><div style="font-size:12.5px;color:var(--muted);margin-bottom:3px">'+l+'</div><div style="font-size:'+(b?'19':'15')+'px;font-weight:700;color:'+(v>=0?'var(--green)':'var(--red)')+';font-family:var(--mono)">'+fmtD(v)+'</div>'+(r>0?'<div style="font-size:12.5px;color:var(--blue);font-family:var(--mono)">'+fmtIlsS(v*r)+'</div>':'')+'</div>';
+  const stat=(l,v,col)=>'<div><span style="font-size:12.5px;color:var(--muted)">'+l+'</span><br><span style="font-size:17px;font-weight:700;color:'+col+';font-family:var(--mono)">'+v+'</span></div>';
+  $('total-profit-box').innerHTML='<div class="tp-box"><div style="font-size:14px;font-weight:800;color:var(--green);margin-bottom:12px">סה"כ רווח פוטנציאלי — אם כל 3 הכניסות וכל 3 היציאות מתבצעות</div><div class="tp-grid">'+
+    box('רווח יציאה #1',pls[0])+box('רווח יציאה #2',pls[1])+box('רווח יציאה #3',pls[2])+box('סה"כ רווח',tot,true)+
+    '</div><div style="display:flex;gap:20px;padding-top:10px;border-top:1px solid #1f4a30;flex-wrap:wrap">'+
+    stat('% מהשקעה',fmtPct(pct,1),pct>=0?'var(--green)':'var(--red)')+stat('R:R כולל',fmt(rr,1)+'R','var(--text)')+stat('סיכון מקס׳ (3 כניסות)',fmtD(-p.planRisk),'var(--red)')+stat('סה"כ השקעה',fmtD(p.planInv),'var(--text)')+'</div></div>';
+}
+function renderStopMgmt(){
+  const p=plan,lockStop=p.P+1.5*p.ATR;
+  const after1=p.N-p.exs[0];
+  $('stop-mgmt-body').innerHTML=[
+    {step:'פתיחה',trigger:'כניסה #1 בוצעה',ns:p.stop,act:'סטופ ראשוני',mean:'סיכון מלא — '+fmtD(p.planRisk)+' אם כל הכניסות מתבצעות',bg:'var(--bg3)',col:'var(--text)'},
+    {step:'אחרי יציאה #1',trigger:fmtD(p.targets[0])+' הגיע',ns:p.planAvg,act:'הזז סטופ → BE (ממוצע הכניסות)',mean:'סיכון אפס — '+after1+' מניות נשארות',bg:'var(--bg3)',col:'var(--blue)'},
+    {step:'אחרי יציאה #2',trigger:fmtD(p.targets[1])+' הגיע',ns:Math.max(lockStop,p.planAvg),act:'הזז סטופ → נועל רווח',mean:'רווח מובטח — '+p.exs[2]+' מניות רצות',bg:'var(--bg3)',col:'var(--green)'},
+  ].map(r=>'<tr style="background:'+r.bg+'"><td><strong>'+r.step+'</strong></td><td><span class="num">'+r.trigger+'</span></td><td><span class="num" style="font-weight:700;color:'+r.col+'">'+fmtD(r.ns)+'</span></td><td style="font-weight:600;color:'+r.col+'">'+r.act+'</td><td style="color:var(--muted)">'+r.mean+'</td></tr>').join('');
+}
+function renderTrailingStopPanel(){
+  const p=plan,panel=$('trailing-stop-panel');if(!panel)return;panel.style.display='block';
+  const isFast=p.adrPct>=4,maLabel=isFast?'10-day MA':'20-day MA',floor=Math.max(p.P+1.5*p.ATR,p.planAvg);
+  panel.innerHTML='<div style="background:linear-gradient(135deg,#1a2a1a,#1a3a1a);border-radius:var(--radius);padding:16px 20px;border:1.5px solid #2a6040"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:18px">🎯</span><div><div style="font-size:12px;font-weight:800;color:#7ed99a;text-transform:uppercase;letter-spacing:.7px">טריילינג סטופ — אחרי יציאה #2</div><div style="font-size:12px;color:#4a8060;margin-top:2px">מופעל כשהמניה מגיעה ל-'+fmtD(p.targets[1])+'</div></div></div><div class="ts-grid"><div style="background:rgba(255,255,255,.07);border-radius:8px;padding:12px;border:1px solid #2a5035"><div style="font-size:12.5px;font-weight:800;color:#7ed99a;margin-bottom:6px">⚡ Qullamaggie</div><div style="font-size:13px;font-weight:700;color:#fff;font-family:var(--mono)">'+maLabel+'</div><div style="font-size:12px;color:#4a9060;margin-top:4px">'+(isFast?'מניה תנודתית (ATR≥4%)':'מניה יציבה (ATR&lt;4%)')+'<br>יציאה: סגירת יום מתחת ל-MA</div></div><div style="background:rgba(255,255,255,.07);border-radius:8px;padding:12px;border:1px solid #2a3a50"><div style="font-size:12.5px;font-weight:800;color:#7ec8f0;margin-bottom:6px">🏆 Minervini (SEPA)</div><div style="font-size:13px;font-weight:700;color:#fff;font-family:var(--mono)">תמיכות טכניות</div><div style="font-size:12px;color:#3a6080;margin-top:4px">מתחת ל-Swing Low האחרון, ולא מתחת ל-<strong style="color:#7ec8f0">'+fmtD(floor)+'</strong><br>הזזה עם כל Swing Low חדש</div></div></div><div style="background:rgba(255,200,60,.08);border:1px solid rgba(255,200,60,.2);border-radius:6px;padding:10px 14px"><span style="font-size:12px;font-weight:700;color:#ffcc60">💡 ההבדל: Qullamaggie = מכאני · Minervini = שיקולי</span></div></div>';
+}
+
+// ─── עריכות בכניסות ───
+// v3: סימון כניסה מעדכן את הממוצע ואת כל הטבלאות (ב-v2 הרווח יצא שגוי)
+function toggleExecEntry(idx,checked){executedEntries[idx]=checked;renderAll();syncToJournal();}
+function onPriceChange(idx,val){
+  const v=parseFloat(val);
+  customPrices[idx]=v>0?v:null;manualPriceSet[idx]=v>0;
+  // v3: הזזת #1 מזיזה את #2/#3 רק אם לא הוזנו ידנית
+  if(idx===0&&v>0&&currentATR){if(!manualPriceSet[1])customPrices[1]=+(v+currentATR).toFixed(2);if(!manualPriceSet[2])customPrices[2]=+(v+2*currentATR).toFixed(2);}
+  if(idx===1&&v>0&&currentATR&&!manualPriceSet[2])customPrices[2]=+(v+currentATR).toFixed(2);
+  renderAll();syncToJournal();
+}
+function onSharesChange(idx,val){
+  const v=Math.round(parseFloat(val));if(isNaN(v)||v<0)return;
+  const total=entryData.reduce((a,e)=>a+e.shares,0);
+  entryData[idx].shares=v;
+  if(idx===0){const rem=Math.max(0,total-v),s2=Math.round(rem*35/60);entryData[1].shares=s2;entryData[2].shares=Math.max(0,rem-s2);}
+  if(idx===1)entryData[2].shares=Math.max(0,total-entryData[0].shares-v);
+  sharesLocked=true;renderAll();syncToJournal();
+}
+
+// ─── רווח והפסד ───
+function calcProfit(){
+  if(!plan){$('profit-summary').style.display='none';return;}
+  const cp=parseFloat($('current-price-input').value);
+  renderEntries();
+  if(!cp||cp<=0){$('profit-summary').style.display='none';lastNums.net=null;refreshIlsChips();return;}
+  updateProfitSummary(cp);
+}
+function updateProfitSummary(cp){
+  const p=plan,commExpr=$('trade-commission').value.trim(),comm=evalComm(commExpr);
+  const disp=$('comm-calc-display');
+  if(disp){if(commExpr&&commExpr!==String(comm)){disp.textContent='= $'+comm.toFixed(2);disp.style.color='var(--accent)';}else disp.textContent='';}
+  if(p.held<=0){$('profit-summary').style.display='none';return;}
+  let realizedPL=0,realizedSh=0;
+  exitManual.forEach(ex=>{if(ex.price&&ex.shares){realizedPL+=(ex.price-p.avg)*ex.shares;realizedSh+=ex.shares;}});
+  const over=realizedSh>p.held;
+  const openSh=Math.max(0,p.held-realizedSh);
+  const openPL=openSh>0?(cp-p.avg)*openSh:0,gross=realizedPL+openPL,net=gross-comm,pct=p.execInv>0?net/p.execInv*100:0;
+  const cls=net>=0?'profit-pos':'profit-neg',r=getIls();
+  const note=realizedSh>0&&openSh>0?'ממומש + פתוח':realizedSh>0?'ממומש בלבד':'פתוח בלבד';
+  const stat=(l,v,c)=>'<div class="profit-stat"><div class="profit-stat-label">'+l+'</div><div class="profit-stat-val '+(c||'')+'">'+v+'</div></div>';
+  $('profit-summary').style.display='flex';
+  $('profit-summary').innerHTML=
+    (over?'<div class="profit-stat" style="color:var(--red);font-weight:700">⚠️ יצאת מ-'+realizedSh+' מניות אבל מחזיק רק '+p.held+'</div>':'')+
+    (realizedSh>0?stat('ממומש $',fmtDs(realizedPL),realizedPL>=0?'profit-pos':'profit-neg'):'')+
+    (openSh>0?stat('פתוח $',fmtDs(openPL),openPL>=0?'profit-pos':'profit-neg'):'')+
+    stat('P&amp;L גולמי',fmtDs(gross),gross>=0?'profit-pos':'profit-neg')+
+    (comm>0?stat('עמלה','−'+fmtD(comm).replace('-',''),'profit-neg'):'')+
+    stat('P&amp;L נטו ('+note+')',fmtDs(net),cls)+
+    (r>0?stat('P&amp;L ₪',fmtIlsS(net*r),cls):'')+
+    stat('% מהשקעה',fmtPct(pct,2),cls)+
+    stat('ממוצע כניסה',fmtD(p.avg),'')+
+    stat('סה"כ השקעה',fmtD(p.execInv),'');
+  lastNums.net=net;refreshIlsChips();
+}
+function setExit(i,field,val){
+  if(field==='price')exitManual[i].price=parseFloat(val)||null;
+  else if(field==='shares')exitManual[i].shares=parseInt(val)||null;
+  else exitManual[i].date=val;
+  renderExitManual();calcProfit();syncToJournal();
+}
+function renderExitManual(){
+  const box=$('exit-manual-rows');if(!box||!plan)return;
+  const labels=['#1|יציאה ראשונה (40%)','#2|יציאה שניה (30%)','#3|יציאה שלישית (30%)'],colors=['var(--blue)','var(--green)','var(--amber)'];
+  const p=plan,r=getIls(),riskPerSh=p.avg-p.stop;
+  const inStyle='background:var(--bg);border:1.5px solid var(--border);border-radius:4px;color:var(--text);padding:5px 8px;font-size:13px;direction:ltr;outline:none;font-family:var(--mono);width:100%';
+  let html='';
+  for(let i=0;i<3;i++){
+    const ex=exitManual[i],price=ex.price||0,shares=ex.shares||0;
+    const pl=price&&shares?(price-p.avg)*shares:null;
+    // v3: R לפי הגדרה אחת — רווח למניה חלקי הסיכון ההתחלתי למניה (מול הממוצע)
+    const rr=price&&riskPerSh>0?(price-p.avg)/riskPerSh:null;
+    const [a,b]=labels[i].split('|');
+    html+='<div class="exit-grid"><span style="font-size:12.5px;font-weight:700;color:'+colors[i]+'">'+a+'</span><span style="font-size:12.5px;color:var(--muted)">'+b+'</span>'+
+      '<input type="number" step="0.01" value="'+(price||'')+'" placeholder="מחיר" style="'+inStyle+'" onchange="setExit('+i+',\'price\',this.value)">'+
+      '<input type="number" value="'+(shares||'')+'" placeholder="מניות" style="'+inStyle+'" onchange="setExit('+i+',\'shares\',this.value)">'+
+      '<input type="date" value="'+esc(ex.date||'')+'" style="'+inStyle+';font-size:12px" onchange="setExit('+i+',\'date\',this.value)">'+
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:'+(pl==null?'var(--muted)':pl>=0?'var(--green)':'var(--red)')+'">'+(pl==null?'—':fmtDs(pl))+'</span>'+
+      (pl!=null&&r>0?'<span style="font-family:var(--mono);font-size:12.5px;color:var(--blue)">'+fmtIlsS(pl*r)+'</span>':'')+
+      '<span style="font-family:var(--mono);font-size:12.5px;color:var(--muted)">'+(rr!=null?fmt(rr,1)+'R':'—')+'</span></div></div>';
+  }
+  box.innerHTML=html;
+}
+
+// ─── יומן: אחסון וסנכרון ───
+function atrStore(){try{return JSON.parse(localStorage.getItem(ATR_STORE_KEY)||'{}')}catch(e){return{}}}
+function atrSave(id,atr,ep,date){const s=atrStore();s[id]={atr,entryPrice:ep,date,savedAt:new Date().toISOString()};localStorage.setItem(ATR_STORE_KEY,JSON.stringify(s));}
+// v3: ה-ATR הנעול נשמר גם ברשומה עצמה, כדי שיעבור למכשיר אחר דרך הענן
+function atrGet(id){const s=atrStore()[id];if(s)return s;const r=jLoad().find(x=>idEq(x.id,id));if(r&&parseFloat(r.atr0))return{atr:parseFloat(r.atr0),entryPrice:parseFloat(r.p0)||parseFloat(r.e1p)||null,date:r.date};return null;}
+function atrDelete(id){const s=atrStore();delete s[id];localStorage.setItem(ATR_STORE_KEY,JSON.stringify(s));}
+function jLoad(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(d)?d:[];}catch(e){return[]}}
+function jVisible(){return jLoad().filter(r=>r.status!=='deleted');}
+// v3: שמירה מקומית מיד; לענן — פעם אחת אחרי 2 שניות שקט (ב-v2 כל הקשה שלחה את כל היומן)
+let cloudTimer=null,lastCloudPost=0,cloudPending=false;
+function jSave(d){localStorage.setItem(STORAGE_KEY,JSON.stringify(d));scheduleCloudSave();}
+function scheduleCloudSave(){if(!APPS_SCRIPT_URL)return;cloudPending=true;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudSaveNow,2000);setInd('⏳ ממתין לשליחה לענן...');}
+function setInd(t,ms){const ind=$('sync-indicator');if(!ind)return;ind.textContent=t;if(ms)setTimeout(()=>{if(ind.textContent===t)ind.textContent='';},ms);}
+function cloudSaveNow(){
+  cloudPending=false;
+  try{const form=$('gs-sync-form'),dataEl=$('gs-sync-data');if(!form||!dataEl)return false;
+    form.action=APPS_SCRIPT_URL;dataEl.value=JSON.stringify(jLoad());
+    const tk=$('gs-sync-token');if(tk)tk.value=GS_TOKEN;
+    form.submit();lastCloudPost=Date.now();
+    // v3: הדף לא יכול לדעת אם גוגל שמר — לכן "נשלח" ולא "נשמר"
+    setInd('☁️ נשלח לענן',2500);return true;
+  }catch(e){setInd('⚠️ שליחה לענן נכשלה',4000);return false;}
+}
+function setGsUrl(url){APPS_SCRIPT_URL=url.trim()||DEFAULT_GS_URL;localStorage.setItem('gs_url',APPS_SCRIPT_URL);const tk=$('gs-token-input');if(tk){GS_TOKEN=tk.value.trim();localStorage.setItem('gs_token',GS_TOKEN);}updateSyncStatus();}
+function updateSyncStatus(){
+  const bar=$('sync-bar'),lbl=$('sync-lbl');if(!bar||!lbl)return;
+  lbl.innerHTML='☁️ סנכרון עם Google Sheets — מיזוג, בלי מחיקות';
+}
+async function cloudLoad(){
+  if(!APPS_SCRIPT_URL)return null;
+  try{const ctrl=new AbortController();const tid=setTimeout(()=>ctrl.abort(),8000);
+    const res=await fetch(APPS_SCRIPT_URL+'?action=load&t='+Date.now()+(GS_TOKEN?'&token='+encodeURIComponent(GS_TOKEN):''),{signal:ctrl.signal});
+    clearTimeout(tid);const data=JSON.parse(await res.text());if(Array.isArray(data))return data;
+  }catch(e){}return null;
+}
+// v3: מיזוג לפי מזהה ותאריך עדכון — הענן לא מוחק יותר את היומן במכשיר
+function mergeJournals(local,cloud){
+  const map=new Map();let changedVsCloud=false;
+  cloud.forEach(r=>{if(r&&r.id!=null)map.set(String(r.id),r);});
+  local.forEach(r=>{if(!r||r.id==null)return;const k=String(r.id),c=map.get(k);
+    if(!c){map.set(k,r);changedVsCloud=true;}
+    else if((+r.updatedAt||0)>=(+c.updatedAt||0)){if(JSON.stringify(r)!==JSON.stringify(c))changedVsCloud=true;map.set(k,r);}
+  });
+  const out=[...map.values()].sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));
+  return{out,changedVsCloud};
+}
+async function jLoadCloud(){
+  if(cloudPending||Date.now()-lastCloudPost<10000){setInd('⏳ שמירה בדרך — טעינה מהענן נדחתה',2500);return;}
+  const cloud=await cloudLoad();
+  if(!cloud){setInd('⚠️ לא נטען מהענן — עובד עם המכשיר',3000);return;}
+  if(cloudPending||Date.now()-lastCloudPost<10000)return;
+  const {out,changedVsCloud}=mergeJournals(jLoad(),cloud);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(out));
+  renderJournal();setInd('☁️ מוזג מהענן ('+out.filter(r=>r.status!=='deleted').length+')',2500);
+  if(changedVsCloud)scheduleCloudSave();
+}
+async function jPushAll(){
+  if(!APPS_SCRIPT_URL){alert('חבר תחילה לGoogle Sheets');return;}
+  if(!jLoad().length){alert('אין נתונים לדחיפה');return;}
+  clearTimeout(cloudTimer);cloudSaveNow();
+}
+
+// ─── שמירה ליומן ───
+function buildRecordFields(r){
+  const p=plan,prices=p.prices,s=entryData.map(e=>e.shares);
+  r.totalSh=s.reduce((a,sh,i)=>a+(executedEntries[i]?sh:0),0);
+  [0,1,2].forEach(i=>{r['e'+(i+1)+'p']=executedEntries[i]?+prices[i].toFixed(2):'';r['e'+(i+1)+'s']=executedEntries[i]?s[i]:'';});
+  [0,1,2].forEach(i=>{const x=exitManual[i];r['x'+(i+1)+'p']=x.price||'';r['x'+(i+1)+'s']=x.shares||'';r['x'+(i+1)+'d']=x.date||'';});
+  r.stop=+(currentStop||0).toFixed(2);
+  r.riskPct=riskPct;
+  const cp=parseFloat($('current-price-input').value);if(cp>0)r.curP=+cp.toFixed(2);
+  r.commExpr=$('trade-commission').value.trim();
+  r.status=$('journal-status').value||'open';
+  r.notes=$('journal-notes').value.trim();
+  r.atr0=r.atr0||+currentATR.toFixed(4);r.p0=r.p0||+entryP.toFixed(2);
+  if(r.stop0==null||r.stop0==='')r.stop0=r.stop;   // v3: סטופ התחלתי — בסיס לחישוב R
+  return touch(r);
+}
+function saveToJournal(){
+  if($('results').style.display==='none'||!plan){alert('יש לחשב טרייד קודם');return;}
+  const d=jLoad();let r=currentJournalId?d.find(x=>idEq(x.id,currentJournalId)):null;
+  const isNew=!r;
+  if(!r){r={id:Date.now(),ticker:currentTicker,date:$('trade-date').value||todayLocal()};}
+  r.ticker=currentTicker;r.date=$('trade-date').value||r.date;
+  if(window._lastDailyChg!=null){r.dailyChg=+(+window._lastDailyChg).toFixed(2);r.dailyChgPct=+(+window._lastDailyChgPct).toFixed(2);}
+  buildRecordFields(r);
+  if(isNew){d.unshift(r);currentJournalId=r.id;}
+  atrSave(r.id,currentATR,entryP,r.date);
+  sharesLocked=true;
+  jSave(d);
+  const okEl=$('save-ok');if(okEl){okEl.innerHTML='✅ נשמר במכשיר! '+esc(r.ticker)+' · '+r.totalSh+' מניות';okEl.style.display='flex';setTimeout(()=>okEl.style.display='none',4000);}
+  showLoadedBanner(r.ticker,currentATR,r.date,'עודכן');
+  setTimeout(()=>switchTab('journal'),500);
+}
+function showLoadedBanner(ticker,atr,date,mode){
+  const banner=$('loaded-banner');if(!banner)return;banner.style.display='flex';
+  $('lb-ticker').textContent=ticker;$('lb-atr-info').textContent=' · ATR: $'+(+atr).toFixed(4)+' ('+(date||'')+')';
+  $('lb-text').textContent=mode==='loaded'?'נטען מהיומן — ATR כניסה קבוע':'עודכן ביומן — ATR כניסה שמור';
+}
+// v3: מסנכרן גם סטופ, סטטוס ו-% סיכון
+function syncToJournal(){
+  if(!currentJournalId||!plan)return;
+  const d=jLoad(),r=d.find(x=>idEq(x.id,currentJournalId));
+  if(!r){currentJournalId=null;return;}
+  buildRecordFields(r);jSave(d);
+  if($('pane-journal').classList.contains('active'))renderJournal();
+}
+async function loadRowToCalc(id){
+  const r=jLoad().find(x=>idEq(x.id,id));if(!r){alert('בחר שורה ביומן קודם');return;}
+  if(r.status!=='open'&&r.status!=='be'){alert('ניתן לטעון רק טריידים פתוחים או BE');return;}
+  const e1p=parseFloat(r.e1p)||0;if(!e1p){alert('אין נתוני כניסה');return;}
+  switchTab('calc');newTrade();
+  currentJournalId=r.id;
+  $('ticker').value=r.ticker||'';if(r.date)$('trade-date').value=r.date;
+  $('trade-commission').value=r.commExpr||'';$('journal-status').value=r.status||'open';$('journal-notes').value=r.notes||'';
+  if(r.riskPct){riskPct=+r.riskPct;markRiskBtn(riskPct);}   // v3: משחזר % סיכון
+  let ok=false;
+  if(r.ticker&&r.ticker!=='ידני')ok=await fetchAll(r.ticker);
+  const locked=atrGet(r.id);
+  if(!ok){
+    // v3: גם בלי חיבור ל-API — משתמש ב-ATR ובמחיר שנשמרו
+    if(locked&&locked.atr){currentATR=locked.atr;entryP=locked.entryPrice||e1p;currentTicker=r.ticker||'ידני';currentDate=r.date||'';currentPrice=parseFloat(r.curP)||entryP;
+      $('price-status').innerHTML=esc(currentTicker)+' | נטען מהיומן <span style="color:var(--muted)">(בלי מחיר חי)</span>';}
+    else{alert('לא הצלחתי לשלוף נתונים, ואין ATR שמור לטרייד הזה');currentJournalId=null;return;}
+  }
+  if(!entryP)entryP=e1p;
+  currentJournalId=r.id;
+  const pp=defaultEntryPrices();
+  const sh=[0,1,2].map(i=>parseInt(r['e'+(i+1)+'s'])||0);
+  customPrices=[0,1,2].map(i=>parseFloat(r['e'+(i+1)+'p'])||null);
+  manualPriceSet=customPrices.map(x=>x!=null);
+  executedEntries=[!!parseFloat(r.e1p),!!parseFloat(r.e2p),!!parseFloat(r.e3p)];
+  entryData=[{lbl:'#1',defaultPrice:pp[0],pct:'40% מהאחזקה',tagCls:'tag-blue',shares:sh[0]},{lbl:'#2',defaultPrice:pp[1],pct:'35% מהאחזקה',tagCls:'tag-teal',shares:sh[1]},{lbl:'#3',defaultPrice:pp[2],pct:'25% מהאחזקה',tagCls:'tag-teal',shares:sh[2]}];
+  // כניסות שלא בוצעו: מציע כמות לפי היחס לכניסה #1
+  if(!executedEntries[1]&&sh[0])entryData[1].shares=Math.round(sh[0]*35/40);
+  if(!executedEntries[2]&&sh[0])entryData[2].shares=Math.round(sh[0]*25/40);
+  sharesLocked=true;
+  exitManual=[0,1,2].map(i=>({price:parseFloat(r['x'+(i+1)+'p'])||null,shares:parseInt(r['x'+(i+1)+'s'])||null,date:r['x'+(i+1)+'d']||'',executed:false}));
+  // v3: החישוב לפי הסטופ השמור (ב-v2 השדה הראה סטופ אחד והחישוב השתמש באחר)
+  currentStop=parseFloat(r.stop)>0&&parseFloat(r.stop)<entryP?parseFloat(r.stop):autoStop(entryP,currentATR).stop;
+  $('manual-stop').value=fmt(currentStop,2);$('stop-override-row').style.display='block';
+  if(r.curP)$('current-price-input').value=parseFloat(r.curP).toFixed(2);
+  renderAll();
+  if(locked)showLoadedBanner(r.ticker,locked.atr,locked.date,'loaded');
+}
+
+// ─── יומן: חישובים ───
+function jCalcAvg(r){
+  let totalSh=0,totalInv=0;
+  [[r.e1p,r.e1s],[r.e2p,r.e2s],[r.e3p,r.e3s]].forEach(([p,s])=>{const pv=parseFloat(p)||0,sv=parseFloat(s)||0;if(pv>0&&sv>0){totalSh+=sv;totalInv+=pv*sv;}});
+  return{totalSh,totalInv,avg:totalSh>0?totalInv/totalSh:null};
+}
+// v3: R = רווח נטו חלקי הסיכון ההתחלתי (מול הסטופ הראשון). לעסקה סגורה — לפי מחירי היציאה
+function jCalcPL(r){
+  const{totalSh,totalInv,avg}=jCalcAvg(r);const cur=parseFloat(r.curP)||0,comm=evalComm(r.commExpr);
+  const stop0=parseFloat(r.stop0)||parseFloat(r.stop)||0;
+  let gross=null,net=null,pct=null,rr=null,exitPL=0,exitSh=0,hasExits=false,over=false;
+  [[r.x1p,r.x1s],[r.x2p,r.x2s],[r.x3p,r.x3s]].forEach(([p,s])=>{const pv=parseFloat(p),sv=parseFloat(s);if(pv>0&&sv>0&&avg){exitPL+=(pv-avg)*sv;exitSh+=sv;hasExits=true;}});
+  const closed=r.status==='win'||r.status==='loss'||r.status==='be';
+  if(avg&&totalSh>0){
+    const remainSh=totalSh-exitSh;over=remainSh<0;
+    if(hasExits){const openPL=(!closed||remainSh>0)&&cur>0&&remainSh>0?(cur-avg)*remainSh:0;gross=exitPL+openPL;}
+    else if(cur>0)gross=(cur-avg)*totalSh;
+    if(gross!=null){net=gross-comm;pct=totalInv>0?net/totalInv*100:null;const risk0=totalSh*(avg-stop0);rr=risk0>0?net/risk0:null;}
+  }
+  return{avg,totalSh,totalInv,gross,net,pct,rr,comm,over,closed};
+}
+function daysSince(dateStr){if(!dateStr)return'—';const p=String(dateStr).split('-');if(p.length!==3)return'—';const d=new Date(+p[0],+p[1]-1,+p[2]);const t=new Date();t.setHours(0,0,0,0);const diff=Math.round((t-d)/86400000);return diff>=0?diff:'—';}
+function jFmtD(n){return fmtD(n);}
+const stMap={open:{t:'פתוחה',cls:'tag-blue'},be:{t:'BE 🛡',cls:'tag-teal'},win:{t:'זכייה ✓',cls:'tag-green'},loss:{t:'הפסד ✗',cls:'tag-amber'}};
+function jCardHtml(r,c){
+  if(!c)c=jCalcPL(r);const st=stMap[r.status]||stMap.open,id=esc(r.id);
+  const plVal=c.net,plCls=plVal!=null?(plVal>=0?'j-card-pos':'j-card-neg'):'j-card-mut';
+  const plTxt=plVal!=null?fmtDs(plVal):'—',pctTxt=c.pct!=null?' ('+fmtPct(c.pct,1)+')':'';
+  const days=daysSince(r.date),curP=r.curP?'$'+parseFloat(r.curP).toFixed(2):'—',avg=c.avg?'$'+c.avg.toFixed(2):'—';
+  const e1=r.e1p&&r.e1s?'$'+parseFloat(r.e1p).toFixed(2)+' × '+esc(r.e1s):'—';
+  const hasD=r.dailyChg!=null&&r.dailyChg!=='',dchg=hasD?(parseFloat(r.dailyChg)>=0?'+':'')+parseFloat(r.dailyChg).toFixed(2):'',dclr=hasD?(parseFloat(r.dailyChg)>=0?'var(--green)':'var(--red)'):'var(--muted)';
+  const canLoad=r.status==='open'||r.status==='be';
+  return '<div class="j-card" id="jcard-'+id+'" onclick="selectJRow(\''+id+'\')">'+
+    '<div class="j-card-top"><span class="j-card-ticker">'+esc(r.ticker||'—')+'</span><span class="tag '+st.cls+'">'+st.t+'</span><span class="j-card-days">'+(days!=='—'?days+' ימים':'')+'</span><span style="font-size:12.5px;color:var(--muted)">'+esc(r.date||'')+'</span></div>'+
+    '<div class="j-card-body">'+
+      '<div class="j-card-item"><div class="j-card-lbl">כניסה #1</div><div class="j-card-val">'+e1+'</div></div>'+
+      '<div class="j-card-item"><div class="j-card-lbl">ממוצע כניסה</div><div class="j-card-val">'+avg+'</div></div>'+
+      '<div class="j-card-item"><div class="j-card-lbl">מחיר נוכחי</div><div class="j-card-val">'+curP+'<span style="font-size:12px;color:'+dclr+';margin-right:4px"> '+dchg+'</span></div></div>'+
+      '<div class="j-card-item"><div class="j-card-lbl">P&L נטו'+(c.rr!=null?' · '+fmt(c.rr,1)+'R':'')+'</div><div class="j-card-val '+plCls+'">'+plTxt+pctTxt+'</div></div>'+
+    '</div>'+(c.over?'<div class="j-card-notes" style="color:var(--red)">⚠️ יציאות גדולות מהאחזקה</div>':'')+
+    (r.notes?'<div class="j-card-notes">'+esc(r.notes)+'</div>':'')+
+    '<div class="j-card-actions"><button class="jlive" onclick="event.stopPropagation();jFetchLive(\''+id+'\',this)">📡 עדכן</button>'+
+    (canLoad?'<button class="jtool" style="padding:4px 10px;font-size:11px" onclick="event.stopPropagation();loadRowToCalc(\''+id+'\')">🧮 טען</button>':'')+
+    '<button class="jdel" onclick="event.stopPropagation();jDelete(\''+id+'\')">✕</button></div></div>';
+}
+function renderJournal(){
+  const data=jVisible(),plMap={};data.forEach(r=>{plMap[r.id]=jCalcPL(r);});
+  renderJStats(data,plMap);
+  const list=jFilter==='all'?data:data.filter(r=>r.status===jFilter);
+  const cardsEl=$('j-cards');
+  if(cardsEl)cardsEl.innerHTML=list.length?list.map(r=>jCardHtml(r,plMap[r.id])).join(''):'<div style="text-align:center;padding:40px 20px;color:var(--muted);font-size:13px"><div style="font-size:32px;opacity:.2;margin-bottom:10px">📊</div>אין עסקאות ביומן</div>';
+  const tbody=$('j-tbody'),empty=$('j-empty');
+  if(!list.length){tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';tbody.innerHTML=list.map(r=>jRowHtml(r,plMap[r.id])).join('');
+}
+// v3: P&L של עסקאות סגורות בלבד, ו-R ממוצע כולל הפסדים
+function renderJStats(data,plMap){
+  const wins=data.filter(r=>r.status==='win').length,losses=data.filter(r=>r.status==='loss').length,closed=wins+losses;
+  let totalNet=0,openNet=0;const rrArr=[];
+  data.forEach(r=>{const c=plMap?plMap[r.id]:jCalcPL(r);if(c.net==null)return;if(c.closed){totalNet+=c.net;if(c.rr!=null)rrArr.push(c.rr);}else openNet+=c.net;});
+  const avgRR=rrArr.length?rrArr.reduce((a,b)=>a+b,0)/rrArr.length:null;
+  $('jst-total').textContent=data.length;$('jst-wins').textContent=wins;$('jst-losses').textContent=losses;
+  $('jst-winrate').textContent=closed?Math.round(wins/closed*100)+'%':'—';
+  const pel=$('jst-pnl');pel.textContent=totalNet===0?'$0':fmtDs(totalNet);pel.style.color=totalNet>0?'var(--green)':totalNet<0?'var(--red)':'var(--text)';
+  pel.title='פתוחות (לא ממומש): '+fmtDs(openNet);
+  const po=$('jst-pnl-open');if(po){po.textContent='פתוחות: '+fmtDs(openNet);po.style.color=openNet>=0?'var(--green)':'var(--red)';}
+  $('jst-rr').textContent=avgRR!=null?fmt(avgRR,1)+'R':'—';
+}
+function jRowHtml(r,c){
+  if(!c)c=jCalcPL(r);const id=esc(r.id),q="'"+id+"'";
+  const plVal=c.net,plDisp=plVal!=null?fmtDs(plVal):'',plCls=plVal!=null?(plVal>=0?'pos':'neg'):'muted';
+  const pctDisp=c.pct!=null?fmtPct(c.pct,2):'',pctCls=c.pct!=null?(c.pct>=0?'pos':'neg'):'muted';
+  const rrDisp=c.rr!=null?fmt(c.rr,2)+'R':'',rrCls=c.rr!=null?(c.rr>=2?'pos':c.rr>=0?'':'neg'):'muted';
+  const rowCls=r.status==='win'||r.status==='be'?'row-closed':r.status==='loss'?'row-loss':'';
+  const commVal=evalComm(r.commExpr);
+  const hasD=r.dailyChg!=null&&r.dailyChg!=='',hasDp=r.dailyChgPct!=null&&r.dailyChgPct!=='';
+  const dchgDisp=hasD?(parseFloat(r.dailyChg)>=0?'+':'')+Number(r.dailyChg).toFixed(2):'',dchgCls=hasD?(parseFloat(r.dailyChg)>=0?'pos':'neg'):'muted';
+  const dpctDisp=hasDp?fmtPct(Number(r.dailyChgPct),2):'',dpctCls=hasDp?(parseFloat(r.dailyChgPct)>=0?'pos':'neg'):'muted';
+  const canLoad=r.status==='open'||r.status==='be';
+  const xv=f=>r[f]&&parseFloat(r[f])>0?esc(r[f]):'';
+  const num=(f,w)=>'<td><input class="jc" style="width:'+w+'px" type="number" step="0.01" value="'+xv(f)+'" onchange="jNum('+q+',\''+f+'\',this.value);jRefreshRow('+q+')"></td>';
+  const dt=(f,w)=>'<td><input class="jc" style="width:'+w+'px" type="date" value="'+esc(r[f]||'')+'" onchange="jSet('+q+',\''+f+'\',this.value)"></td>';
+  return '<tr class="'+rowCls+'" id="jr-'+id+'" onclick="selectJRow('+q+')" style="cursor:'+(canLoad?'pointer':'default')+'">'+
+    '<td><input class="jc jc-text" style="width:60px;font-weight:700" value="'+esc(r.ticker||'')+'" onchange="jSet('+q+',\'ticker\',this.value.toUpperCase().trim());this.value=this.value.toUpperCase()"></td>'+
+    '<td><span class="jc-ro">'+(c.totalSh||'')+'</span></td>'+
+    dt('date',95)+'<td><span class="jc-ro muted">'+daysSince(r.date)+'</span></td>'+
+    num('e1p',65)+num('e1s',44)+num('e2p',65)+num('e2s',44)+num('e3p',65)+num('e3s',44)+
+    num('x1p',65)+num('x1s',44)+dt('x1d',90)+num('x2p',65)+num('x2s',44)+dt('x2d',90)+num('x3p',65)+num('x3s',44)+dt('x3d',90)+
+    '<td><span class="jc-ro" style="color:var(--accent)">'+(c.avg?c.avg.toFixed(2):'')+'</span></td>'+
+    '<td><span class="jc-ro '+dchgCls+'">'+dchgDisp+'</span></td>'+
+    '<td><span class="jc-ro '+dpctCls+'">'+dpctDisp+'</span></td>'+
+    num('curP',65)+
+    '<td><input class="jc" style="width:65px" value="'+esc(r.commExpr||(commVal>0?commVal.toFixed(2):''))+'" title="'+(commVal>0?'= $'+commVal.toFixed(2):'')+'" onchange="jSet('+q+',\'commExpr\',this.value.replace(/\\$/g,\'\'));jRefreshRow('+q+')"></td>'+
+    '<td><span class="jc-ro '+plCls+'">'+plDisp+(c.over?' ⚠️':'')+'</span></td>'+
+    '<td><span class="jc-ro '+pctCls+'">'+pctDisp+'</span></td>'+
+    '<td><span class="jc-ro '+rrCls+'">'+rrDisp+'</span></td>'+
+    '<td><select class="jc-sel" onchange="jSet('+q+',\'status\',this.value);jRefreshRow('+q+')">'+['open','be','win','loss'].map(s=>'<option value="'+s+'"'+(r.status===s?' selected':'')+'>'+stMap[s].t+'</option>').join('')+'</select></td>'+
+    '<td><input class="jc jc-text" style="width:110px" value="'+esc(r.notes||'')+'" onchange="jSet('+q+',\'notes\',this.value)"></td>'+
+    '<td style="text-align:center;white-space:nowrap"><button class="jlive" onclick="event.stopPropagation();jFetchLive('+q+',this)">&#x1F4E1;</button> <button class="jdel" onclick="event.stopPropagation();jDelete('+q+')">&#x2715;</button></td></tr>';
+}
+function selectJRow(id){jSelectedId=id;document.querySelectorAll('.j-table tbody tr,.j-card').forEach(el=>el.classList.remove('row-selected'));const row=$('jr-'+id);if(row)row.classList.add('row-selected');const card=$('jcard-'+id);if(card)card.classList.add('row-selected');}
+function jSet(id,field,val){const d=jLoad();const r=d.find(x=>idEq(x.id,id));if(!r)return;r[field]=val;touch(r);jSave(d);}
+function jNum(id,field,val){const d=jLoad();const r=d.find(x=>idEq(x.id,id));if(!r)return;const n=parseFloat(val);r[field]=n>0?n:'';
+  if(/^e\ds$/.test(field)){const{totalSh}=jCalcAvg(r);r.totalSh=totalSh;}   // v3: כמות כוללת מחושבת, לא שדה נפרד
+  touch(r);jSave(d);}
+function jRefreshRow(id){
+  const d=jVisible();const r=d.find(x=>idEq(x.id,id));if(!r){renderJournal();return;}
+  const c=jCalcPL(r),plMap={};d.forEach(x=>{plMap[x.id]=idEq(x.id,id)?c:jCalcPL(x);});
+  const card=$('jcard-'+id);if(card){const tmp=document.createElement('div');tmp.innerHTML=jCardHtml(r,c);const nc=tmp.firstElementChild;if(nc)card.replaceWith(nc);}
+  const tr=$('jr-'+id);if(tr){const tmp=document.createElement('tbody');tmp.innerHTML=jRowHtml(r,c);const nt=tmp.firstElementChild;if(nt)tr.replaceWith(nt);}
+  if(!card&&!tr){renderJournal();return;}
+  renderJStats(d,plMap);
+}
+// v3: מחיקה רכה (status=deleted) — כך היא עוברת גם לענן ולמכשירים אחרים
+function jDelete(id){if(!confirm('למחוק שורה זו?'))return;const d=jLoad();const r=d.find(x=>idEq(x.id,id));if(r){r.status='deleted';touch(r);}atrDelete(id);jSave(d);if(idEq(currentJournalId,id))currentJournalId=null;renderJournal();}
+async function jFetchLive(id,btn){
+  const r0=jLoad().find(x=>idEq(x.id,id));const ticker=r0&&r0.ticker;
+  if(!ticker||ticker==='ידני'){alert('הזן סימול');return;}btn.textContent='⏳';btn.style.pointerEvents='none';
+  try{const live=await fetchLivePrice(ticker,true);if(!live)throw new Error();
+    const d=jLoad();const r=d.find(x=>idEq(x.id,id));if(r){r.curP=+live.price.toFixed(2);r.dailyChg=+live.chg.toFixed(2);r.dailyChgPct=+live.chgPct.toFixed(2);touch(r);jSave(d);}renderJournal();
+  }catch(e){btn.textContent='!';btn.style.color='var(--red)';setTimeout(()=>{btn.textContent='📡';btn.style.color='';},3000);}
+  finally{btn.style.pointerEvents='';}
+}
+function addEmptyRow(){const rec=touch({id:Date.now(),ticker:'',totalSh:'',date:todayLocal(),e1p:'',e1s:'',e2p:'',e2s:'',e3p:'',e3s:'',stop:'',riskPct:1,curP:'',dailyChg:'',dailyChgPct:'',commExpr:'',status:'open',notes:''});const d=jLoad();d.unshift(rec);jSave(d);renderJournal();}
+function setJFilter(f,el){jFilter=f;document.querySelectorAll('.jfbtn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderJournal();}
+function clearJournal(){
+  if(!confirm('למחוק את כל היומן?'))return;
+  if(!confirm('בטוח? זה ימחק את כל העסקאות גם בענן.'))return;
+  const d=jLoad();d.forEach(r=>{r.status='deleted';touch(r);});localStorage.removeItem(ATR_STORE_KEY);jSave(d);renderJournal();
+}
+function exportToSheets(btn){
+  if(!APPS_SCRIPT_URL){alert('חבר תחילה לGoogle Sheets');return;}const data=jVisible();if(!data.length){alert('אין נתונים');return;}
+  const orig=btn.textContent;btn.textContent='⏳ שולח...';btn.style.pointerEvents='none';
+  const form=$('gs-export-form'),dataEl=$('gs-export-data');if(form&&dataEl){form.action=APPS_SCRIPT_URL;dataEl.value=JSON.stringify(data);const tk=$('gs-export-token');if(tk)tk.value=GS_TOKEN;form.submit();}
+  btn.textContent='✅ נשלח';setTimeout(()=>{btn.textContent=orig;btn.style.pointerEvents='';},3000);
+}
+// v3: קצב שמתאים לתוכנית החינמית (8 בדקה), ודיווח כמה עודכנו
+let lastAutoRefresh=0,autoRunning=false;
+async function autoRefreshJournal(){
+  if(autoRunning||Date.now()-lastAutoRefresh<5*60*1000)return;
+  const toRefresh=jVisible().filter(r=>r.ticker&&r.ticker!=='ידני'&&(r.status==='open'||r.status==='be'));
+  if(!toRefresh.length)return;
+  autoRunning=true;lastAutoRefresh=Date.now();
+  const tb=$('j-refresh-status');let ok=0,i=0;
+  for(const r of toRefresh){
+    i++;if(tb)tb.textContent='מרענן מחירים '+i+'/'+toRefresh.length+'...';
+    try{const live=await fetchLivePrice(r.ticker);
+      if(live){ok++;const d=jLoad();const rec=d.find(x=>idEq(x.id,r.id));if(rec){rec.curP=+live.price.toFixed(2);rec.dailyChg=+live.chg.toFixed(2);rec.dailyChgPct=+live.chgPct.toFixed(2);touch(rec);jSave(d);}}
+    }catch(e){}
+    if(i<toRefresh.length)await new Promise(res=>setTimeout(res,8000));
+  }
+  autoRunning=false;renderJournal();
+  if(tb){tb.textContent=ok===toRefresh.length?'עודכן ✓ ('+ok+')':'⚠️ עודכנו '+ok+' מתוך '+toRefresh.length;setTimeout(()=>{tb.textContent='';},6000);}
+}
+function switchTab(n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  $('tab-'+n).classList.add('active');$('pane-'+n).classList.add('active');
+  if(n==='journal'){renderJournal();jLoadCloud();autoRefreshJournal();}
+}
+(function init(){
+  const saved=localStorage.getItem('gs_url');
+  const inp=$('gs-url-input');if(inp)inp.value=saved&&saved.trim()?saved:DEFAULT_GS_URL;
+  if(saved&&saved.trim())APPS_SCRIPT_URL=saved;
+  const tk=$('gs-token-input');if(tk)tk.value=GS_TOKEN;
+  renderConstants();updateSyncStatus();
+  jLoadCloud().then(()=>renderJStats(jVisible()));
+})();
+
+</script>
+<div class="app-footer">Momentum Position Calculator v3 — כלי חישוב, לא ייעוץ השקעות. תמיד תבדוק בעצמך לפני כניסה.</div>
+<iframe name="gs-sync-frame" style="display:none"></iframe>
+<form id="gs-sync-form" method="POST" target="gs-sync-frame" style="display:none">
+  <input type="hidden" name="action" value="save">
+  <input type="hidden" name="token" id="gs-sync-token"><textarea name="data" id="gs-sync-data"></textarea>
+</form>
+<iframe name="gs-export-frame" style="display:none"></iframe>
+<form id="gs-export-form" method="POST" target="gs-export-frame" style="display:none">
+  <input type="hidden" name="action" value="export">
+  <input type="hidden" name="token" id="gs-export-token"><textarea name="data" id="gs-export-data"></textarea>
+</form>
+</body></html>
