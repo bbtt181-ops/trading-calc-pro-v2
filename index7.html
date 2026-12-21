@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>מחשבון סוחר העל PRO v3</title>
+<script>try{if(localStorage.getItem('ui_theme')!=='dark')document.documentElement.classList.add('light')}catch(e){document.documentElement.classList.add('light')}</script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -323,7 +324,7 @@ input,select,textarea{color-scheme:dark}
 .p-rule,.p-table td,.const-row{border-color:var(--border);font-size:14.5px}
 .const-val{color:var(--accent)}
 .exit-grid{background:var(--bg3);border-color:var(--border)}
-.tp-box{background:var(--green-bg);border:1px solid #1f4a30;border-radius:var(--radius);padding:14px 18px;margin-top:14px}
+.tp-box{background:var(--green-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-top:14px}
 .tp-tile{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
 .app-footer{text-align:center;color:#6b6b80;font-size:12.5px;padding:18px 16px 28px}
 #placeholder{font-size:15px!important}
@@ -347,12 +348,52 @@ input,select,textarea{color-scheme:dark}
   .tp-grid{grid-template-columns:1fr 1fr}
 }
 
+/* ═══════ מצב יום (בהיר) — נשמר בדפדפן, כפתור בכותרת ═══════ */
+.theme-btn{margin-right:auto;background:var(--bg3);border:1.5px solid var(--border);color:var(--text);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans);white-space:nowrap;align-self:center}
+.theme-btn:hover{border-color:var(--accent)}
+html.light{--bg:#f3f5f9;--bg2:#ffffff;--bg3:#eef1f6;--bg4:#e1e6ee;--border:#cfd6e1;--text:#12141c;--muted:#4f5768;--accent:#a85d00;
+--green:#13783a;--green-bg:#e5f4ea;--red:#c42020;--red-bg:#fdeaea;--blue:#1b5c9e;--blue-bg:#e7f0fb;--amber:#a85d00;--amber-bg:#fff3de;
+--teal:#0e6f68;--teal-bg:#e0f3f1;--purple:#6a2cc7;--purple-bg:#f1eafb}
+html.light input,html.light select,html.light textarea{color-scheme:light}
+html.light .header{background:#ffffff;box-shadow:0 1px 10px #0000001a;border-bottom:1px solid var(--border)}
+html.light .header-top h1{color:var(--text)}
+html.light .header-top>span{color:var(--muted)}
+html.light .v2-badge{background:var(--accent);color:#fff}
+html.light .tab{color:var(--muted)}
+html.light .tab:hover{color:var(--text)}
+html.light .tab.active{background:var(--bg);color:var(--accent);border-color:var(--border)}
+html.light .risk-btn{background:var(--bg2);color:var(--text)}
+html.light .risk-btn.active,html.light .btn-save,html.light .btn-new-trade,html.light .jfbtn.active,html.light .jtool.add{color:#fff}
+html.light .btn-save:hover{background:#8a4b00}
+html.light .risk-note{border-color:#f0d29a;color:#6e4200}
+html.light .card-val,html.light .jsm-val,html.light .j-card-ticker{color:var(--text)}
+html.light .warning-box{border-color:#f0b4b4;color:#9b1c1c}
+html.light .section-title::after{background:var(--border)!important}
+html.light .data-table th,html.light .j-table thead tr.hdr2 th{color:#343a48}
+html.light .data-table tr:hover td{background:#f1f4f9}
+html.light .ils-fetch-btn{color:var(--text)}
+html.light .atr-lock-badge,html.light .jlive{border-color:#b8d4f0}
+html.light .live-price-panel{background:linear-gradient(135deg,#0f2a4a,#1a4a7a);border:none}
+html.light .live-price-val{color:#ffd27a}
+html.light .loaded-banner{background:linear-gradient(135deg,#1a3a5c,#1d6fa5);border:none}
+html.light #sync-bar button{color:var(--text)!important}
+html.light .jfbtn,html.light .jtool{background:var(--bg2);color:var(--text)}
+html.light .j-table tbody tr:nth-child(even){background:#f7f8fb}
+html.light .j-table tbody tr:hover{background:#eef2f8}
+html.light .j-table tbody tr.row-closed{background:#edf8f1}
+html.light .j-table tbody tr.row-loss{background:#fdf0f0}
+html.light .j-table tbody tr.row-selected,html.light .j-card.row-selected{background:#fff3d6!important}
+html.light .jc:focus{background:#fff3d6}
+html.light .j-card{box-shadow:0 1px 5px #0000000f}
+html.light .j-card-notes{color:var(--muted)}
+html.light .app-footer{color:var(--muted)}
 </style>
 </head><body>
 <div class="header">
  <div class="header-top">
   <h1>מחשבון סוחר העל <span style="color:var(--accent)">PRO</span> <span class="v2-badge">v3</span></h1>
   <span>O'Neil · Minervini · Livermore · PTJ · Darvas · Weinstein · Ryan</span>
+  <button type="button" class="theme-btn" id="theme-btn" onclick="toggleTheme()"></button>
  </div>
  <div class="tabs">
   <div class="tab active" id="tab-calc" onclick="switchTab('calc')">מחשבון</div>
@@ -892,7 +933,7 @@ function renderExits(){
       '<td><span class="num '+(pl>=0?'profit-pos':'profit-neg')+'">'+fmtDs(pl)+'</span></td>'+
       '<td>'+ilsCellPL(pl)+'</td></tr>';
   }).join('');
-  const ac=p.isVol?'#ffb020':'#4ade80',ab=p.isVol?'#2a1f10':'#13281c',abd=p.isVol?'#4a3010':'#1f4a30';
+  const ac=p.isVol?'var(--amber)':'var(--green)',ab=p.isVol?'var(--amber-bg)':'var(--green-bg)',abd='var(--border)';
   $('adr-banner').innerHTML='<div style="background:'+ab+';border:1.5px solid '+abd+';border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:16px">'+(p.isVol?'⚡':'✓')+'</span><div><div style="font-size:14px;font-weight:700;color:'+ac+'">ATR '+fmt(p.adrPct,1)+'% מהמחיר — '+(p.isVol?'יציאות לפי % (מניה תנודתית)':'יציאות לפי ATR (מניה יציבה)')+'</div><div style="font-size:13px;color:'+ac+';opacity:.85;margin-top:2px">יעדים מכניסה #1: '+fmtD(p.P)+' · רווח בטבלה מול ממוצע כל הכניסות '+fmtD(p.planAvg)+'</div></div></div>';
   renderTotalProfit();
 }
@@ -906,7 +947,7 @@ function renderTotalProfit(){
   const stat=(l,v,col)=>'<div><span style="font-size:12.5px;color:var(--muted)">'+l+'</span><br><span style="font-size:17px;font-weight:700;color:'+col+';font-family:var(--mono)">'+v+'</span></div>';
   $('total-profit-box').innerHTML='<div class="tp-box"><div style="font-size:14px;font-weight:800;color:var(--green);margin-bottom:12px">סה"כ רווח פוטנציאלי — אם כל 3 הכניסות וכל 3 היציאות מתבצעות</div><div class="tp-grid">'+
     box('רווח יציאה #1',pls[0])+box('רווח יציאה #2',pls[1])+box('רווח יציאה #3',pls[2])+box('סה"כ רווח',tot,true)+
-    '</div><div style="display:flex;gap:20px;padding-top:10px;border-top:1px solid #1f4a30;flex-wrap:wrap">'+
+    '</div><div style="display:flex;gap:20px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap">'+
     stat('% מהשקעה',fmtPct(pct,1),pct>=0?'var(--green)':'var(--red)')+stat('R:R כולל',fmt(rr,1)+'R','var(--text)')+stat('סיכון מקס׳ (3 כניסות)',fmtD(-p.planRisk),'var(--red)')+stat('סה"כ השקעה',fmtD(p.planInv),'var(--text)')+'</div></div>';
 }
 function renderStopMgmt(){
@@ -921,7 +962,7 @@ function renderStopMgmt(){
 function renderTrailingStopPanel(){
   const p=plan,panel=$('trailing-stop-panel');if(!panel)return;panel.style.display='block';
   const isFast=p.adrPct>=4,maLabel=isFast?'10-day MA':'20-day MA',floor=Math.max(p.P+1.5*p.ATR,p.planAvg);
-  panel.innerHTML='<div style="background:linear-gradient(135deg,#1a2a1a,#1a3a1a);border-radius:var(--radius);padding:16px 20px;border:1.5px solid #2a6040"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:18px">🎯</span><div><div style="font-size:12px;font-weight:800;color:#7ed99a;text-transform:uppercase;letter-spacing:.7px">טריילינג סטופ — אחרי יציאה #2</div><div style="font-size:12px;color:#4a8060;margin-top:2px">מופעל כשהמניה מגיעה ל-'+fmtD(p.targets[1])+'</div></div></div><div class="ts-grid"><div style="background:rgba(255,255,255,.07);border-radius:8px;padding:12px;border:1px solid #2a5035"><div style="font-size:12.5px;font-weight:800;color:#7ed99a;margin-bottom:6px">⚡ Qullamaggie</div><div style="font-size:13px;font-weight:700;color:#fff;font-family:var(--mono)">'+maLabel+'</div><div style="font-size:12px;color:#4a9060;margin-top:4px">'+(isFast?'מניה תנודתית (ATR≥4%)':'מניה יציבה (ATR&lt;4%)')+'<br>יציאה: סגירת יום מתחת ל-MA</div></div><div style="background:rgba(255,255,255,.07);border-radius:8px;padding:12px;border:1px solid #2a3a50"><div style="font-size:12.5px;font-weight:800;color:#7ec8f0;margin-bottom:6px">🏆 Minervini (SEPA)</div><div style="font-size:13px;font-weight:700;color:#fff;font-family:var(--mono)">תמיכות טכניות</div><div style="font-size:12px;color:#3a6080;margin-top:4px">מתחת ל-Swing Low האחרון, ולא מתחת ל-<strong style="color:#7ec8f0">'+fmtD(floor)+'</strong><br>הזזה עם כל Swing Low חדש</div></div></div><div style="background:rgba(255,200,60,.08);border:1px solid rgba(255,200,60,.2);border-radius:6px;padding:10px 14px"><span style="font-size:12px;font-weight:700;color:#ffcc60">💡 ההבדל: Qullamaggie = מכאני · Minervini = שיקולי</span></div></div>';
+  panel.innerHTML='<div style="background:var(--green-bg);border-radius:var(--radius);padding:16px 20px;border:1.5px solid var(--border)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-size:18px">🎯</span><div><div style="font-size:12px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.7px">טריילינג סטופ — אחרי יציאה #2</div><div style="font-size:12px;color:var(--muted);margin-top:2px">מופעל כשהמניה מגיעה ל-'+fmtD(p.targets[1])+'</div></div></div><div class="ts-grid"><div style="background:var(--bg3);border-radius:8px;padding:12px;border:1px solid var(--border)"><div style="font-size:12.5px;font-weight:800;color:var(--green);margin-bottom:6px">⚡ Qullamaggie</div><div style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--mono)">'+maLabel+'</div><div style="font-size:12px;color:var(--muted);margin-top:4px">'+(isFast?'מניה תנודתית (ATR≥4%)':'מניה יציבה (ATR&lt;4%)')+'<br>יציאה: סגירת יום מתחת ל-MA</div></div><div style="background:var(--bg3);border-radius:8px;padding:12px;border:1px solid var(--border)"><div style="font-size:12.5px;font-weight:800;color:var(--blue);margin-bottom:6px">🏆 Minervini (SEPA)</div><div style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--mono)">תמיכות טכניות</div><div style="font-size:12px;color:var(--muted);margin-top:4px">מתחת ל-Swing Low האחרון, ולא מתחת ל-<strong style="color:var(--blue)">'+fmtD(floor)+'</strong><br>הזזה עם כל Swing Low חדש</div></div></div><div style="background:var(--amber-bg);border:1px solid var(--border);border-radius:6px;padding:10px 14px"><span style="font-size:12px;font-weight:700;color:var(--amber)">💡 ההבדל: Qullamaggie = מכאני · Minervini = שיקולי</span></div></div>';
 }
 
 // ─── עריכות בכניסות ───
@@ -1322,6 +1363,11 @@ function switchTab(n){
   jLoadCloud().then(()=>renderJStats(jVisible()));
 })();
 
+</script>
+<script>
+function paintThemeBtn(){const b=document.getElementById('theme-btn');if(!b)return;const l=document.documentElement.classList.contains('light');b.textContent=l?'🌙 מצב לילה':'☀️ מצב יום';}
+function toggleTheme(){const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('ui_theme',l?'light':'dark')}catch(e){}paintThemeBtn();}
+paintThemeBtn();
 </script>
 <div class="app-footer">Momentum Position Calculator v3 — כלי חישוב, לא ייעוץ השקעות. תמיד תבדוק בעצמך לפני כניסה.</div>
 <iframe name="gs-sync-frame" style="display:none"></iframe>
